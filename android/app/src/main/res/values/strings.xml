@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Coș isteț</string>
+    <string name="title_activity_main">Coș isteț</string>
+    <string name="package_name">ch.cosistet.app</string>
+    <string name="custom_url_scheme">ch.cosistet.app</string>
+</resources>

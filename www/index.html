@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coș isteț</title>
+<meta name="claude:search" content="Listă de cumpărături pentru telefon cu buget și sfaturi de economisire la fiecare produs. Adaugi produse, alegi magazinul, vezi cât costă coșul față de buget și cât poți economisi cu marca proprie, congelate, plasa de acasă sau magazine discount. Arată ca un bon de casă alb cu cifre mari, roșu și verde. Asemănătoare cu o aplicație de shopping list sau un planificator de buget.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1011);--ink:light-dark(#14161a,#f1f1f1);--mut:light-dark(#5d6168,#a3a7ad);--line:light-dark(#e1e2e4,#2a2c2f);--soft:light-dark(#f4f4f2,#1a1b1d);--red:#e4002b;--grn:light-dark(#0a7d3b,#3ccf78);--gbg:light-dark(#e8f5ed,#12261a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-inline:max(4vw,16px)}
+.wrap{max-width:860px;margin:0 auto}
+header{background:var(--red);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px;padding-block:18px 14px}
+h1{font-size:clamp(34px,8vw,50px);line-height:1.05;margin:0;font-weight:800;font-stretch:115%}
+#status{font-size:13px;opacity:.85}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:8px;border:2px solid currentColor;background:transparent;color:inherit;padding:0 14px;font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.pri{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+input,select{font:inherit;font-size:16px;min-height:44px;border:2px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--bg);color:var(--ink);width:100%}
+label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-block:20px 10px}
+.top div{padding-inline:12px;border-left:1px solid var(--line)}
+.top div:first-child{padding-left:0;border-left:0}
+.top small{display:block;color:var(--mut);font-size:14px}
+.top strong{display:block;font-size:clamp(28px,7.5vw,48px);line-height:1;font-weight:800;font-stretch:115%;font-variant-numeric:tabular-nums;margin-top:6px}
+.top .g{color:var(--grn)}.top .r{color:var(--red)}
+.meter{height:14px;border-radius:7px;background:var(--soft);display:flex;overflow:hidden;margin:8px 0 6px}
+.meter i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--mut)}
+.legend b{color:var(--ink)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px;margin:16px 0 4px;align-items:end}
+.stores{display:flex;flex-wrap:wrap;gap:6px}
+.stores button{min-height:40px;border-width:1px;font-weight:600;padding:0 12px}
+.stores button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(max-width:560px){.row2{grid-template-columns:1fr}.top{grid-template-columns:1fr 1fr}.top div:nth-child(3){grid-column:1/-1;border-left:0;padding-left:0;margin-top:14px}}
+.big{background:var(--gbg);border-radius:10px;padding:14px 16px;margin:14px 0;display:grid;gap:10px}
+.big p{margin:0}
+.big b{color:var(--grn)}
+.tog{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--ink);cursor:pointer}
+.tog input{width:24px;height:24px;min-height:0;accent-color:var(--grn)}
+form{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr) minmax(0,1.3fr) auto;gap:10px;align-items:end;background:var(--soft);padding:14px;border-radius:10px;margin-top:18px}
+@media(max-width:560px){form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}form .nm{grid-column:1/-1}form button{grid-column:1/-1}}
+h2{font-size:15px;font-weight:700;color:var(--mut);margin:22px 0 4px;padding-bottom:6px;border-bottom:3px solid var(--ink);display:flex;justify-content:space-between}
+ul{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+li .ck{width:26px;height:26px;min-height:0;margin:0 auto;accent-color:var(--ink)}
+li .nm2{font-size:18px;font-weight:600}
+li.done .nm2{text-decoration:line-through;color:var(--mut)}
+li .q{color:var(--mut);font-size:14px}
+li .pr{text-align:right;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}
+li .pr s{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+.tip{grid-column:2/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:15px;color:var(--mut)}
+.tip b{color:var(--grn)}
+.tip button{min-height:36px;font-size:14px;border-width:1px;padding:0 10px}
+.tip .ap{color:var(--grn)}
+.ed{grid-column:2/-1;display:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
+li.open .ed{display:grid}
+.ed button{min-height:44px}
+.lnk{border:0;padding:0 4px;min-height:36px;font-size:14px;color:var(--mut);text-decoration:underline;font-weight:600}
+.foot{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
+.empty{display:block;padding:24px 0;color:var(--mut);font-size:17px;border:0}
+.note{color:var(--mut);font-size:14px;margin:8px 0 40px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#14161a;color:#fff;padding:8px 8px 8px 16px;border-radius:10px;display:none;align-items:center;gap:12px;max-width:calc(100% - 32px);box-shadow:0 4px 16px #0005}
+#toast button{color:#fff;min-height:40px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap"><h1>Coș isteț</h1><div id="status">Salvat pe acest telefon</div></div></header>
+
+<main class="band"><div class="wrap">
+  <section class="top" aria-label="Buget">
+    <div><small>Coșul costă</small><strong id="tTot">0</strong></div>
+    <div><small>Rămâi cu</small><strong id="tLeft">0</strong></div>
+    <div><small>Ai economisit</small><strong class="g" id="tSaved">0</strong></div>
+  </section>
+  <div class="meter" aria-hidden="true"><i id="mSpent" style="background:var(--ink)"></i><i id="mOver" style="background:var(--red)"></i></div>
+  <div class="legend"><span>Buget: <b id="lBud">0</b></span><span>Încă poți economisi: <b id="lPos">0</b></span><span>Produse: <b id="lCnt">0</b></span></div>
+
+  <div class="row2">
+    <label>Bugetul pe săptămână (CHF)<input type="number" id="bud" min="0" step="5" inputmode="decimal"></label>
+    <div><label id="stLbl">Unde cumperi</label><div class="stores" id="stores" role="group" aria-labelledby="stLbl"></div></div>
+  </div>
+
+  <div class="big" id="big"></div>
+
+  <form id="f" autocomplete="off">
+    <label class="nm">Produs<input id="fName" list="cat" required placeholder="ex. lapte, pâine, spanac"></label>
+    <label>Cantitate<input type="number" id="fQty" min="1" step="1" value="1" inputmode="numeric"></label>
+    <label>Preț (CHF)<input type="number" id="fPrice" min="0" step="0.05" inputmode="decimal" placeholder="auto"></label>
+    <button type="submit" class="pri">Adaugă</button>
+  </form>
+  <datalist id="cat"></datalist>
+
+  <div id="list"></div>
+
+  <div class="foot"><button type="button" id="clrDone">Șterge ce am cumpărat</button><button type="button" id="clrAll">Listă nouă</button></div>
+  <p class="note">Prețurile și economiile sunt estimări orientative, nu prețuri din magazin. Poți scrie prețul tău la fiecare produs.</p>
+</div></main>
+
+<div id="toast" role="status"><span id="tMsg"></span><button id="tUndo" type="button">Anulează</button></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const STORES=["Migros","Coop","Lidl","Aldi","Denner"];
+const DISC=["Lidl","Aldi","Denner"];
+const CATS=["Legume și fructe","Lactate și ouă","Carne și pește","Brutărie","Cămară","Băuturi","Dulciuri și snacks","Casă și curățenie","Altele"];
+/* name, category index, typical price CHF (orientativ), kind */
+const CAT=[["Lapte 1 l",1,1.6,"brand"],["Iaurt",1,0.9,"brand"],["Unt 250 g",1,3.2,"brand"],["Cașcaval",1,4.5,"brand"],["Ouă 6 buc",1,3.6,"brand"],
+["Pâine",3,3,"bread"],["Paste 500 g",4,2.2,"brand"],["Orez 1 kg",4,3,"brand"],["Făină 1 kg",4,1.6,"brand"],["Zahăr 1 kg",4,1.6,"brand"],["Ulei 1 l",4,4,"brand"],["Cafea 500 g",4,7,"brand"],["Cereale",4,4.5,"brand"],
+["Roșii 1 kg",0,4,"veg"],["Castraveți",0,1.2,"veg"],["Cartofi 2,5 kg",0,4.5,"veg"],["Ceapă 1 kg",0,2.5,"veg"],["Mere 1 kg",0,4,"veg"],["Banane 1 kg",0,2.8,"veg"],
+["Spanac",0,4,"froz"],["Broccoli",0,3.5,"froz"],["Fructe de pădure",0,5,"froz"],["Mazăre",0,3.5,"froz"],
+["Piept de pui 500 g",2,12,"meat"],["Carne tocată 500 g",2,9,"meat"],["Pește",2,10,"froz"],
+["Apă plată 6 × 1,5 l",5,4,"water"],["Suc 1 l",5,2.5,"drink"],["Bere 6 buc",5,9,"drink"],
+["Ciocolată",6,2,"treat"],["Chips",6,3.5,"treat"],["Detergent vase",7,3.5,"bulk"],["Detergent rufe",7,15,"bulk"],["Hârtie igienică",7,8,"bulk"]];
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
+const find=n=>{const k=norm(n);return CAT.find(c=>norm(c[0])===k)||CAT.find(c=>{const a=norm(c[0]).split(" ")[0];return k.startsWith(a)||a.startsWith(k.split(" ")[0])&&k.length>2})};
+const money=v=>(Math.round(v*20)/20).toFixed(2)+" CHF";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let items={},st={budget:120,store:"Migros",bag:false},db=null,base=null,undo=null,tT=0,open=null;
+
+function tip(it){const big=!DISC.includes(st.store),p=it.price*it.qty;
+  switch(it.kind){
+  case"froz":return{t:"Ia varianta congelată: de obicei cam cu 30% mai ieftină și nu se strică.",s:p*.3};
+  case"brand":return big?{t:`Alege marca proprie ieftină (${st.store==="Migros"?"M-Budget":"Prix Garantie"}): de obicei cam cu 35% mai ieftin.`,s:p*.35}:{t:"Ia marca proprie a magazinului, de pe raftul de jos: de obicei cam cu 15% mai ieftin.",s:p*.15};
+  case"bread":return{t:"Seara multe magazine reduc pâinea. Sau ia o pâine mare și congeleaz-o felii.",s:p*.3};
+  case"meat":return{t:"Ia pachetul mare și congelează porții, sau caută eticheta de reducere la ce expiră azi.",s:p*.2};
+  case"veg":return{t:"Ia ce e de sezon, la vrac, nu la caserolă: de obicei cam cu 20% mai ieftin.",s:p*.2};
+  case"water":return{t:"Apa de la robinet în Elveția e bună de băut. Cu o sticlă reutilizabilă nu mai plătești nimic.",s:p};
+  case"drink":return{t:"Băuturile sunt des la ofertă. Cumpără pe stoc când sunt reduse.",s:p*.3};
+  case"bulk":return{t:"Ia pachetul mare sau la ofertă (2 la 1). Costul pe bucată e mai mic.",s:p*.25};
+  case"treat":return{t:"Dacă bugetul e strâns, asta e primul produs pe care îl poți scoate.",s:p};
+  default:return{t:"Compară prețul pe kilogram sau litru de pe etichetă, nu prețul pachetului.",s:0}}}
+const eff=it=>{const p=it.price*it.qty;return it.applied?p-(it.saved||0):p};
+
+const LS="cos-v1";
+function lsLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||"{}");items=o.items||{};st={...st,...(o.st||{})}}catch(e){}}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify({items,st}))}catch(e){}}
+function cloud(id,v){if(!db)return;const d=db.doc(base+"/"+id);(v?d.set(v):d.delete()).catch(()=>{$("status").textContent="Nu s-a putut salva în cont. Lista e pe acest telefon."})}
+function put(it){items[it.id]=it;lsSave();render();cloud(it.id,it)}
+function del(id){delete items[id];lsSave();render();cloud(id,null)}
+function putSt(){lsSave();render();cloud("settings",{id:"settings",...st})}
+function toast(m,fn){undo=fn;$("tMsg").textContent=m;$("tUndo").hidden=!fn;$("toast").style.display="flex";clearTimeout(tT);tT=setTimeout(()=>{$("toast").style.display="none";undo=null},6000)}
+
+function render(){
+  const all=Object.values(items);let tot=0,saved=0,pos=0;
+  for(const it of all){tot+=eff(it);if(it.applied)saved+=it.saved||0;else pos+=tip(it).s}
+  const b=+st.budget||0,left=b-tot;
+  $("tTot").textContent=money(tot);$("tLeft").textContent=money(left);$("tLeft").className=left<0?"r":"";
+  $("tSaved").textContent=money(saved);$("lBud").textContent=money(b);$("lPos").textContent=money(pos);$("lCnt").textContent=all.length;
+  const sc=Math.max(b,tot)||1;$("mSpent").style.width=Math.min(tot,b)/sc*100+"%";$("mOver").style.width=Math.max(0,tot-b)/sc*100+"%";
+  if(document.activeElement!==$("bud"))$("bud").value=st.budget;
+  $("stores").innerHTML=STORES.map(s=>`<button type="button" data-s="${s}" aria-pressed="${st.store===s}">${s}</button>`).join("");
+  const disc=!DISC.includes(st.store)&&tot>0?tot*.2:0;
+  $("big").innerHTML=`<label class="tog"><input type="checkbox" id="bag" ${st.bag?"checked":""}> Iau plasa de acasă</label>
+   <p>${st.bag?"Bine: nu plătești plasa la casă, care costă de obicei până la 0,50 CHF.":"Dacă iei plasa de acasă, nu mai plătești până la <b>0,50 CHF</b> la fiecare cumpărătură, adică aproape <b>25 CHF pe an</b> dacă mergi de una sau două ori pe săptămână."}</p>
+   ${disc?`<p>Același coș la Lidl, Aldi sau Denner ar costa de obicei cam cu 20% mai puțin: aproximativ <b>${money(disc)}</b> economie la lista asta.</p>`:""}
+   ${pos+disc>0?`<p>Dacă aplici toate sfaturile, economisești în jur de <b>${money((pos+disc)*4.3)}</b> pe lună, cu o astfel de listă în fiecare săptămână.</p>`:""}`;
+  const groups=CATS.map((c,ci)=>[c,all.filter(i=>i.cat===ci).sort((a,z)=>a.done-z.done||a.at-z.at)]).filter(g=>g[1].length);
+  $("list").innerHTML=groups.length?groups.map(([c,rows])=>`<h2><span>${c}</span><span>${money(rows.reduce((s,i)=>s+eff(i),0))}</span></h2><ul>${rows.map(row).join("")}</ul>`).join("")
+   :`<p class="empty">Lista e goală. Scrie primul produs mai sus: lapte, pâine, roșii… și primești un sfat de economisire pentru fiecare.</p>`;
+}
+function row(it){const t=tip(it),id=esc(it.id),p=it.price*it.qty;
+  return `<li class="${it.done?"done":""}${open===it.id?" open":""}" data-id="${id}"><input type="checkbox" class="ck" data-a="done" aria-label="Cumpărat" ${it.done?"checked":""}>
+  <div><div class="nm2">${esc(it.name)}</div><div class="q">${it.qty} × ${money(it.price)} <button type="button" class="lnk" data-a="edit">modifică</button></div></div>
+  <div class="pr">${it.applied?`<s>${money(p)}</s>`:""}${money(eff(it))}</div>
+  <div class="tip">${it.applied?`<span class="ap">Sfat aplicat: −${money(it.saved)}</span><button type="button" data-a="unapply">Anulează</button>`
+   :`<span>${esc(t.t)}${t.s>0?` <b>−${money(t.s)}</b>`:""}</span>${t.s>0?`<button type="button" data-a="apply">Aplic sfatul</button>`:""}`}</div>
+  <div class="ed"><label>Cantitate<input type="number" min="1" step="1" inputmode="numeric" data-f="qty" value="${it.qty}"></label>
+  <label>Preț (CHF)<input type="number" min="0" step="0.05" inputmode="decimal" data-f="price" value="${it.price}"></label>
+  <button type="button" data-a="del">Șterge</button></div></li>`}
+
+$("cat").innerHTML=CAT.map(c=>`<option value="${esc(c[0])}">`).join("");
+$("f").addEventListener("submit",e=>{e.preventDefault();const n=$("fName").value.trim();if(!n)return;const c=find(n);
+  const pr=parseFloat($("fPrice").value);
+  const it={id:"i"+Date.now()+Math.random().toString(36).slice(2,6),name:n,cat:c?c[1]:8,kind:c?c[3]:"",qty:Math.max(1,parseInt($("fQty").value)||1),price:isNaN(pr)?(c?c[2]:0):pr,done:false,applied:false,at:Date.now()};
+  put(it);$("fName").value="";$("fQty").value=1;$("fPrice").value="";$("fName").focus();toast(`${it.name} adăugat.`,()=>del(it.id))});
+$("fName").addEventListener("change",()=>{const c=find($("fName").value);if(c&&!$("fPrice").value)$("fPrice").placeholder=c[2].toFixed(2)+" (orientativ)";else if(!c)$("fPrice").placeholder="auto"});
+$("list").addEventListener("click",e=>{const el=e.target.closest("[data-a]");if(!el)return;const id=el.closest("li").dataset.id,it={...items[id]},a=el.dataset.a;if(!items[id])return;
+  if(a==="done"){it.done=el.checked;put(it)}
+  if(a==="apply"){const old={...it};it.applied=true;it.saved=tip(it).s;put(it);toast(`Economisești ${money(it.saved)}.`,()=>put(old))}
+  if(a==="unapply"){it.applied=false;it.saved=0;put(it)}
+  if(a==="edit"){open=open===id?null:id;render()}
+  if(a==="del"){open=null;del(id);toast(`${it.name} șters.`,()=>put(it))}});
+$("list").addEventListener("change",e=>{const f=e.target.dataset.f;if(!f)return;const id=e.target.closest("li").dataset.id,it={...items[id]};
+  const v=parseFloat(e.target.value);if(isNaN(v))return;it[f]=f==="qty"?Math.max(1,Math.round(v)):Math.max(0,v);if(it.applied)it.saved=tip(it).s;put(it)});
+$("stores").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(!b)return;st.store=b.dataset.s;for(const it of Object.values(items))if(it.applied)it.saved=tip(it).s;putSt();for(const it of Object.values(items))if(it.applied)cloud(it.id,it)});
+$("bud").addEventListener("change",()=>{st.budget=Math.max(0,parseFloat($("bud").value)||0);putSt()});
+$("big").addEventListener("change",e=>{if(e.target.id==="bag"){st.bag=e.target.checked;putSt()}});
+$("clrDone").onclick=()=>{const gone=Object.values(items).filter(i=>i.done);if(!gone.length)return;gone.forEach(i=>del(i.id));toast(`Am șters ${gone.length} produse cumpărate.`,()=>gone.forEach(put))};
+$("clrAll").onclick=()=>{const gone=Object.values(items);if(!gone.length)return;gone.forEach(i=>del(i.id));toast("Listă nouă începută.",()=>gone.forEach(put))};
+$("tUndo").onclick=()=>{if(undo)undo();undo=null;$("toast").style.display="none"};
+
+lsLoad();render();
+
+(async()=>{const C=window.claude;if(!C||!C.use)return;
+  try{const[d,u]=await Promise.all([C.use("db"),C.use("user")]);if(!d||!u)return;
+    const uid=await u.id();if(!uid)return;base="data/users/"+uid;
+    d.collection(base).onSnapshot(snap=>{
+      if(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length)return;
+      const first=!db;db=d;const fresh={};let s=null;
+      for(const x of snap.docs){const v=x.data();if(!v)continue;if(v.id==="settings")s=v;else if(v.name)fresh[v.id||x.id]={...v}}
+      if(first){for(const it of Object.values(items))if(!fresh[it.id]){fresh[it.id]=it;d.doc(base+"/"+it.id).set(it).catch(()=>{})}}
+      items=fresh;if(s){const{id:_,...r}=s;st={...st,...r}}
+      lsSave();render();$("status").textContent="Salvat în contul tău";
+    },()=>{});
+  }catch(e){}
+})();
+}
+</script>
+</body>
+</html>
