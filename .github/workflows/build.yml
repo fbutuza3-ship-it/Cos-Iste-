@@ -8,6 +8,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      HAS_KEY: ${{ secrets.KEYSTORE_B64 != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,6 +22,26 @@ jobs:
       - run: npm ci
       - run: npx cap sync android
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+      - name: Construieste .aab semnat pentru Google Play
+        if: ${{ env.HAS_KEY == 'true' }}
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          echo "$KEYSTORE_B64" | base64 -d > $RUNNER_TEMP/upload.jks
+          export KEYSTORE_FILE=$RUNNER_TEMP/upload.jks
+          cd android && ./gradlew bundleRelease
+          cp app/build/outputs/bundle/release/app-release.aab ../cos-istet.aab
+      - uses: actions/upload-artifact@v4
+        if: ${{ env.HAS_KEY == 'true' }}
+        with:
+          name: cos-istet-aab-google-play
+          path: cos-istet.aab
       - run: cp android/app/build/outputs/apk/debug/app-debug.apk cos-istet.apk
       - uses: actions/upload-artifact@v4
         with:
