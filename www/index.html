@@ -268,7 +268,8 @@ $("bons").addEventListener("click",e=>{const b=e.target.closest("[data-bdel]");i
 const Cap=window.Capacitor,native=!!(Cap&&Cap.isNativePlatform&&Cap.isNativePlatform());
 $("scanBtn").onclick=async()=>{
   if(!native){$("bonFile").click();return}
-  try{const cam=Cap.registerPlugin("Camera"),ocr=Cap.registerPlugin("CapacitorPluginMlKitTextRecognition");
+  try{const call=(pl,m,o)=>{const P=Cap.Plugins&&Cap.Plugins[pl];return P&&typeof P[m]==="function"?P[m](o):Cap.nativePromise(pl,m,o)};
+    const cam={getPhoto:o=>call("Camera","getPhoto",o)},ocr={detectText:o=>call("CapacitorPluginMlKitTextRecognition","detectText",o)};
     const ph=await cam.getPhoto({quality:85,width:2000,correctOrientation:true,resultType:"base64",source:"PROMPT",promptLabelHeader:"Bonul",promptLabelPhoto:"Din galerie",promptLabelPicture:"Fă o poză",promptLabelCancel:"Renunță"});
     $("scanBtn").textContent="Citesc bonul…";
     const res=await ocr.detectText({base64Image:ph.base64String,rotation:0});
