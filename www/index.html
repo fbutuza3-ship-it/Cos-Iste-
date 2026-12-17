@@ -95,12 +95,48 @@ li.open .ed{display:grid}
 .bit{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;padding:6px 0 6px 10px;border-left:3px solid var(--line);font-size:15px}
 .bit .tp{grid-column:1/-1;color:var(--mut);font-size:14px}
 .bit .tp b{color:var(--grn)}
+
+/* soft floating look */
+:root{--card:light-dark(rgba(255,255,255,.9),rgba(28,29,32,.86));--sh:light-dark(0 10px 30px rgba(20,22,26,.10),0 10px 30px rgba(0,0,0,.45));--bg:light-dark(#f5f4f2,#0f1011)}
+body{background:var(--bg)}
+header{background:linear-gradient(150deg,#ff3355 0%,#e4002b 55%,#b8001f 100%);padding-bottom:64px}
+header .wrap{padding-block:20px 6px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:48px;height:48px;flex:none}
+h1{font-size:clamp(28px,7vw,40px)}
+#status{display:inline-block;margin-top:4px;font-size:12px;background:rgba(255,255,255,.18);padding:2px 10px;border-radius:999px;opacity:1}
+.card{background:var(--card);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:22px;box-shadow:var(--sh);padding:16px 18px;margin-bottom:14px;border:1px solid light-dark(rgba(255,255,255,.7),rgba(255,255,255,.06))}
+.hero{margin-top:-52px;position:relative}
+.top{padding-block:4px 6px;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.top div{padding-inline:10px}
+.top div:nth-child(3){grid-column:auto!important;border-left:1px solid var(--line)!important;padding-left:10px!important;margin-top:0!important}
+.top small{font-size:13px;line-height:1.25;min-height:2.5em}
+.top strong{font-size:clamp(20px,5.4vw,36px);margin-top:4px;white-space:nowrap}
+.cur{display:block;font-size:12px;font-weight:600;color:var(--mut);letter-spacing:0;margin-top:2px}
+.meter{height:10px;border-radius:999px;margin-top:12px}
+.meter i:first-child{border-radius:999px 0 0 999px}
+.legend{font-size:13px}
+.row2{margin-top:0}
+.stores button{border-radius:999px;border-color:var(--line);border-width:2px}
+.big{border-radius:22px;box-shadow:var(--sh);border:0}
+.scan button{border-radius:999px;box-shadow:0 8px 22px rgba(228,0,43,.35)}
+form{border-radius:22px;background:var(--card);box-shadow:var(--sh);backdrop-filter:blur(16px)}
+input,select{border-radius:12px}
+.pri{border-radius:999px}
+#list,.bons{background:var(--card);border-radius:22px;box-shadow:var(--sh);padding:4px 18px 10px;margin-top:16px;border-top:0}
+#list:empty{display:none}
+.bons{padding-top:16px}
+h2{border-bottom-width:2px}
+li{border-bottom-color:var(--line)}
+.foot button{border-radius:999px}
+@media(max-width:560px){.top{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 </style>
 </head>
 <body>
-<header class="band"><div class="wrap"><h1>Coș isteț</h1><div id="status">Salvat pe acest telefon</div></div></header>
+<header class="band"><div class="wrap"><div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#fff" fill-opacity=".2"/><path d="M14 27h36l-3 18a4 4 0 0 1-4 3H21a4 4 0 0 1-4-3z" fill="#fff"/><path d="M23 27l6-10M41 27l-6-10" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><rect x="11" y="24" width="42" height="5" rx="2.5" fill="#fff"/><path d="M25 37l5 5 9-9" stroke="#e4002b" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h1>Coș isteț</h1><div id="status">Salvat pe acest telefon</div></div></div></div></header>
 
 <main class="band"><div class="wrap">
+  <div class="card hero">
   <section class="top" aria-label="Buget">
     <div><small>Cheltuit săptămâna asta</small><strong id="tTot">0</strong></div>
     <div><small>Rămâi cu</small><strong id="tLeft">0</strong></div>
@@ -108,8 +144,9 @@ li.open .ed{display:grid}
   </section>
   <div class="meter" aria-hidden="true"><i id="mSpent" style="background:var(--ink)"></i><i id="mPlan" style="background:var(--mut);opacity:.45"></i><i id="mOver" style="background:var(--red)"></i></div>
   <div class="legend"><span>Buget: <b id="lBud">0</b></span><span>Lista de cumpărat: <b id="lList">0</b></span><span>După listă rămâi cu: <b id="lAfter">0</b></span><span>Încă poți economisi: <b id="lPos">0</b></span><span>Produse: <b id="lCnt">0</b></span></div>
+  </div>
 
-  <div class="row2">
+  <div class="row2 card">
     <label>Bugetul pe săptămână (CHF)<input type="number" id="bud" min="0" step="5" inputmode="decimal"></label>
     <div><label id="stLbl">Unde cumperi</label><div class="stores" id="stores" role="group" aria-labelledby="stLbl"></div></div>
   </div>
@@ -186,13 +223,14 @@ function del(id){delete items[id];lsSave();render();cloud(id,null)}
 function putSt(){lsSave();render();cloud("settings",{id:"settings",...st})}
 function toast(m,fn){undo=fn;$("tMsg").textContent=m;$("tUndo").hidden=!fn;$("toast").style.display="flex";clearTimeout(tT);tT=setTimeout(()=>{$("toast").style.display="none";undo=null},6000)}
 
+function big(id,v){$(id).innerHTML=(Math.round(v*20)/20).toFixed(2)+'<span class="cur">CHF</span>'}
 function render(){renderBons();
   const all=Object.values(items);let tot=0,saved=0,pos=0;
   for(const it of all){tot+=eff(it);if(it.applied)saved+=it.saved||0;else pos+=tip(it).s}
   const b=+st.budget||0,ws=weekStart(),wsT=new Date(ws+"T00:00:00").getTime(),spent=Object.values(bons).filter(x=>(x.date||"")>=ws||(x.at||0)>=wsT).reduce((a,x)=>a+x.total,0),plan=all.filter(i=>!i.done).reduce((a,i)=>a+eff(i),0),left=b-spent;
-  $("tTot").textContent=money(spent);$("tLeft").textContent=money(left);$("tLeft").className=left<0?"r":"";
+  big("tTot",spent);big("tLeft",left);$("tLeft").className=left<0?"r":"";
   $("lList").textContent=money(plan);$("lAfter").textContent=money(left-plan);
-  $("tSaved").textContent=money(saved);$("lBud").textContent=money(b);$("lPos").textContent=money(pos);$("lCnt").textContent=all.length;
+  big("tSaved",saved);$("lBud").textContent=money(b);$("lPos").textContent=money(pos);$("lCnt").textContent=all.length;
   const sc=Math.max(b,spent+plan)||1;$("mSpent").style.width=Math.min(spent,b)/sc*100+"%";$("mPlan").style.width=Math.max(0,Math.min(plan,b-spent))/sc*100+"%";$("mOver").style.width=Math.max(0,spent+plan-b)/sc*100+"%";
   if(document.activeElement!==$("bud"))$("bud").value=st.budget;
   $("stores").innerHTML=STORES.map(s=>`<button type="button" data-s="${s}" aria-pressed="${st.store===s}">${s}</button>`).join("");
