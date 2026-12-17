@@ -102,12 +102,12 @@ li.open .ed{display:grid}
 
 <main class="band"><div class="wrap">
   <section class="top" aria-label="Buget">
-    <div><small>Coșul costă</small><strong id="tTot">0</strong></div>
+    <div><small>Cheltuit săptămâna asta</small><strong id="tTot">0</strong></div>
     <div><small>Rămâi cu</small><strong id="tLeft">0</strong></div>
     <div><small>Ai economisit</small><strong class="g" id="tSaved">0</strong></div>
   </section>
-  <div class="meter" aria-hidden="true"><i id="mSpent" style="background:var(--ink)"></i><i id="mOver" style="background:var(--red)"></i></div>
-  <div class="legend"><span>Buget: <b id="lBud">0</b></span><span>Încă poți economisi: <b id="lPos">0</b></span><span>Produse: <b id="lCnt">0</b></span></div>
+  <div class="meter" aria-hidden="true"><i id="mSpent" style="background:var(--ink)"></i><i id="mPlan" style="background:var(--mut);opacity:.45"></i><i id="mOver" style="background:var(--red)"></i></div>
+  <div class="legend"><span>Buget: <b id="lBud">0</b></span><span>Lista de cumpărat: <b id="lList">0</b></span><span>După listă rămâi cu: <b id="lAfter">0</b></span><span>Încă poți economisi: <b id="lPos">0</b></span><span>Produse: <b id="lCnt">0</b></span></div>
 
   <div class="row2">
     <label>Bugetul pe săptămână (CHF)<input type="number" id="bud" min="0" step="5" inputmode="decimal"></label>
@@ -189,10 +189,11 @@ function toast(m,fn){undo=fn;$("tMsg").textContent=m;$("tUndo").hidden=!fn;$("to
 function render(){renderBons();
   const all=Object.values(items);let tot=0,saved=0,pos=0;
   for(const it of all){tot+=eff(it);if(it.applied)saved+=it.saved||0;else pos+=tip(it).s}
-  const b=+st.budget||0,left=b-tot;
-  $("tTot").textContent=money(tot);$("tLeft").textContent=money(left);$("tLeft").className=left<0?"r":"";
+  const b=+st.budget||0,ws=weekStart(),spent=Object.values(bons).filter(x=>(x.date||"")>=ws).reduce((a,x)=>a+x.total,0),plan=all.filter(i=>!i.done).reduce((a,i)=>a+eff(i),0),left=b-spent;
+  $("tTot").textContent=money(spent);$("tLeft").textContent=money(left);$("tLeft").className=left<0?"r":"";
+  $("lList").textContent=money(plan);$("lAfter").textContent=money(left-plan);
   $("tSaved").textContent=money(saved);$("lBud").textContent=money(b);$("lPos").textContent=money(pos);$("lCnt").textContent=all.length;
-  const sc=Math.max(b,tot)||1;$("mSpent").style.width=Math.min(tot,b)/sc*100+"%";$("mOver").style.width=Math.max(0,tot-b)/sc*100+"%";
+  const sc=Math.max(b,spent+plan)||1;$("mSpent").style.width=Math.min(spent,b)/sc*100+"%";$("mPlan").style.width=Math.max(0,Math.min(plan,b-spent))/sc*100+"%";$("mOver").style.width=Math.max(0,spent+plan-b)/sc*100+"%";
   if(document.activeElement!==$("bud"))$("bud").value=st.budget;
   $("stores").innerHTML=STORES.map(s=>`<button type="button" data-s="${s}" aria-pressed="${st.store===s}">${s}</button>`).join("");
   const disc=!DISC.includes(st.store)&&tot>0?tot*.2:0;
@@ -250,6 +251,7 @@ function parseBon(res){
     if(!/[a-zäöüéèà]{2}/i.test(name))continue;
     out.push({name,price})}
   return{store,date,items:out,total,raw:full}}
+function weekStart(){const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function openRev(r,info){rev={store:r.store||st.store,date:r.date||today(),items:r.items.length?r.items:[{name:"",price:0}],total:r.total};
   $("rStore").innerHTML=STORES.concat(["Alt magazin"]).map(n=>`<option${n===rev.store?" selected":""}>${n}</option>`).join("");$("rDate").value=rev.date;
@@ -262,9 +264,9 @@ $("rAdd").onclick=()=>{rev.items.push({name:"",price:0});drawRev();const ins=$("
 $("rCancel").onclick=()=>{rev=null;$("rev").classList.remove("on")};
 $("rSave").onclick=()=>{const its=rev.items.filter(i=>i.name.trim()&&(+i.price||0)!==0).map(i=>({name:i.name.trim(),price:+i.price}));if(!its.length){$("rInfo").textContent="Adaugă cel puțin un produs cu preț.";return}
   const b={id:"r"+Date.now()+Math.random().toString(36).slice(2,6),type:"bon",store:$("rStore").value,date:$("rDate").value||today(),items:its,total:its.reduce((a,i)=>a+i.price,0),at:Date.now()};
-  bons[b.id]=b;lsSave();cloud(b.id,b);rev=null;$("rev").classList.remove("on");renderBons();
-  const sv=bonSave(b);toast(sv>0?`Bon salvat. Puteai economisi ${money(sv)}.`:"Bon salvat.",()=>{delete bons[b.id];lsSave();cloud(b.id,null);renderBons()});$("bons").scrollIntoView({behavior:"smooth"})};
-$("bons").addEventListener("click",e=>{const b=e.target.closest("[data-bdel]");if(!b)return;const old=bons[b.dataset.bdel];delete bons[old.id];lsSave();cloud(old.id,null);renderBons();toast("Bon șters.",()=>{bons[old.id]=old;lsSave();cloud(old.id,old);renderBons()})});
+  bons[b.id]=b;lsSave();cloud(b.id,b);rev=null;$("rev").classList.remove("on");render();
+  const sv=bonSave(b);toast(sv>0?`Bon salvat. Puteai economisi ${money(sv)}.`:"Bon salvat.",()=>{delete bons[b.id];lsSave();cloud(b.id,null);render()});$("bons").scrollIntoView({behavior:"smooth"})};
+$("bons").addEventListener("click",e=>{const b=e.target.closest("[data-bdel]");if(!b)return;const old=bons[b.dataset.bdel];delete bons[old.id];lsSave();cloud(old.id,null);render();toast("Bon șters.",()=>{bons[old.id]=old;lsSave();cloud(old.id,old);render()})});
 const Cap=window.Capacitor,native=!!(Cap&&Cap.isNativePlatform&&Cap.isNativePlatform());
 $("scanBtn").onclick=async()=>{
   if(!native){$("bonFile").click();return}

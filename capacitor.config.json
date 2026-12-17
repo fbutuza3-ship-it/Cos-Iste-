@@ -1,5 +1,8 @@
 {
   "appId": "ch.cosistet.app",
   "appName": "Coș isteț",
-  "webDir": "www"
+  "webDir": "www",
+  "android": {
+    "adjustMarginsForEdgeToEdge": "force"
+  }
 }
