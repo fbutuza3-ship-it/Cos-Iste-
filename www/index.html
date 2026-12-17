@@ -69,6 +69,32 @@ li.open .ed{display:grid}
 .note{color:var(--mut);font-size:14px;margin:8px 0 40px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#14161a;color:#fff;padding:8px 8px 8px 16px;border-radius:10px;display:none;align-items:center;gap:12px;max-width:calc(100% - 32px);box-shadow:0 4px 16px #0005}
 #toast button{color:#fff;min-height:40px}
+.scan{display:flex;margin:4px 0 0}
+.scan button{flex:1;min-height:52px;font-size:17px;background:var(--red);border-color:var(--red);color:#fff}
+#rev{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:5;display:none;padding:16px max(4vw,16px) 110px}
+#rev.on{display:block}
+#rev h2{border:0;font-size:26px;color:var(--ink);font-weight:800;font-stretch:112%}
+.rl{display:grid;grid-template-columns:minmax(0,1fr) 6.5em 44px;gap:8px;align-items:center;margin-bottom:8px}
+.rl button{padding:0;border-width:1px}
+.rinfo{color:var(--mut);font-size:15px}
+.rbar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:3px solid var(--ink);padding:10px max(4vw,16px);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.rbar b{font-size:22px;font-weight:800}
+.rbar div{display:flex;gap:8px}
+.bons{margin-top:30px;border-top:4px solid var(--ink);padding-top:14px}
+.bons h3{font-size:24px;font-weight:800;font-stretch:112%;margin:0 0 6px}
+.bsum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:10px 0}
+.bsum small{display:block;color:var(--mut);font-size:14px}
+.bsum strong{font-size:clamp(24px,6vw,36px);font-weight:800;font-stretch:115%;line-height:1.1}
+.bsum .g{color:var(--grn)}
+.bon{border-bottom:1px solid var(--line);padding:6px 0}
+.bon summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;cursor:pointer;padding:6px 0;list-style:none}
+.bon summary::-webkit-details-marker{display:none}
+.bon summary b{font-size:17px}
+.bon summary span{color:var(--mut);font-size:14px}
+.bon summary .g{color:var(--grn);font-size:14px;text-align:right}
+.bit{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;padding:6px 0 6px 10px;border-left:3px solid var(--line);font-size:15px}
+.bit .tp{grid-column:1/-1;color:var(--mut);font-size:14px}
+.bit .tp b{color:var(--grn)}
 </style>
 </head>
 <body>
@@ -90,6 +116,8 @@ li.open .ed{display:grid}
 
   <div class="big" id="big"></div>
 
+  <div class="scan"><button type="button" id="scanBtn">Scanează bonul</button></div>
+  <input type="file" id="bonFile" accept="image/*" hidden>
   <form id="f" autocomplete="off">
     <label class="nm">Produs<input id="fName" list="cat" required placeholder="ex. lapte, pâine, spanac"></label>
     <label>Cantitate<input type="number" id="fQty" min="1" step="1" value="1" inputmode="numeric"></label>
@@ -100,10 +128,19 @@ li.open .ed{display:grid}
 
   <div id="list"></div>
 
+  <section class="bons" id="bons"></section>
   <div class="foot"><button type="button" id="clrDone">Șterge ce am cumpărat</button><button type="button" id="clrAll">Listă nouă</button></div>
   <p class="note">Prețurile și economiile sunt estimări orientative, nu prețuri din magazin. Poți scrie prețul tău la fiecare produs.</p>
 </div></main>
 
+<div id="rev" role="dialog" aria-modal="true" aria-labelledby="revT">
+  <h2 id="revT">Verifică bonul</h2>
+  <p class="rinfo" id="rInfo"></p>
+  <div class="row2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><label>Magazin<select id="rStore"></select></label><label>Data<input type="date" id="rDate"></label></div>
+  <div id="rLines"></div>
+  <button type="button" id="rAdd">+ Adaugă un rând</button>
+  <div class="rbar"><b id="rSum">0.00 CHF</b><div><button type="button" id="rCancel">Renunță</button><button type="button" class="pri" id="rSave">Salvează bonul</button></div></div>
+</div>
 <div id="toast" role="status"><span id="tMsg"></span><button id="tUndo" type="button">Anulează</button></div>
 
 <script>
@@ -124,12 +161,12 @@ const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").tr
 const find=n=>{const k=norm(n);return CAT.find(c=>norm(c[0])===k)||CAT.find(c=>{const a=norm(c[0]).split(" ")[0];return k.startsWith(a)||a.startsWith(k.split(" ")[0])&&k.length>2})};
 const money=v=>(Math.round(v*20)/20).toFixed(2)+" CHF";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let items={},st={budget:120,store:"Migros",bag:false},db=null,base=null,undo=null,tT=0,open=null;
+let bons={},rev=null,items={},st={budget:120,store:"Migros",bag:false},db=null,base=null,undo=null,tT=0,open=null;
 
-function tip(it){const big=!DISC.includes(st.store),p=it.price*it.qty;
+function tip(it,store=st.store){const big=!DISC.includes(store),p=it.price*it.qty;
   switch(it.kind){
   case"froz":return{t:"Ia varianta congelată: de obicei cam cu 30% mai ieftină și nu se strică.",s:p*.3};
-  case"brand":return big?{t:`Alege marca proprie ieftină (${st.store==="Migros"?"M-Budget":"Prix Garantie"}): de obicei cam cu 35% mai ieftin.`,s:p*.35}:{t:"Ia marca proprie a magazinului, de pe raftul de jos: de obicei cam cu 15% mai ieftin.",s:p*.15};
+  case"brand":return big?{t:`Alege marca proprie ieftină (${store==="Migros"?"M-Budget":store==="Coop"?"Prix Garantie":"marca proprie"}): de obicei cam cu 35% mai ieftin.`,s:p*.35}:{t:"Ia marca proprie a magazinului, de pe raftul de jos: de obicei cam cu 15% mai ieftin.",s:p*.15};
   case"bread":return{t:"Seara multe magazine reduc pâinea. Sau ia o pâine mare și congeleaz-o felii.",s:p*.3};
   case"meat":return{t:"Ia pachetul mare și congelează porții, sau caută eticheta de reducere la ce expiră azi.",s:p*.2};
   case"veg":return{t:"Ia ce e de sezon, la vrac, nu la caserolă: de obicei cam cu 20% mai ieftin.",s:p*.2};
@@ -141,15 +178,15 @@ function tip(it){const big=!DISC.includes(st.store),p=it.price*it.qty;
 const eff=it=>{const p=it.price*it.qty;return it.applied?p-(it.saved||0):p};
 
 const LS="cos-v1";
-function lsLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||"{}");items=o.items||{};st={...st,...(o.st||{})}}catch(e){}}
-function lsSave(){try{localStorage.setItem(LS,JSON.stringify({items,st}))}catch(e){}}
+function lsLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||"{}");items=o.items||{};bons=o.bons||{};st={...st,...(o.st||{})}}catch(e){}}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify({items,st,bons}))}catch(e){}}
 function cloud(id,v){if(!db)return;const d=db.doc(base+"/"+id);(v?d.set(v):d.delete()).catch(()=>{$("status").textContent="Nu s-a putut salva în cont. Lista e pe acest telefon."})}
 function put(it){items[it.id]=it;lsSave();render();cloud(it.id,it)}
 function del(id){delete items[id];lsSave();render();cloud(id,null)}
 function putSt(){lsSave();render();cloud("settings",{id:"settings",...st})}
 function toast(m,fn){undo=fn;$("tMsg").textContent=m;$("tUndo").hidden=!fn;$("toast").style.display="flex";clearTimeout(tT);tT=setTimeout(()=>{$("toast").style.display="none";undo=null},6000)}
 
-function render(){
+function render(){renderBons();
   const all=Object.values(items);let tot=0,saved=0,pos=0;
   for(const it of all){tot+=eff(it);if(it.applied)saved+=it.saved||0;else pos+=tip(it).s}
   const b=+st.budget||0,left=b-tot;
@@ -167,6 +204,76 @@ function render(){
   $("list").innerHTML=groups.length?groups.map(([c,rows])=>`<h2><span>${c}</span><span>${money(rows.reduce((s,i)=>s+eff(i),0))}</span></h2><ul>${rows.map(row).join("")}</ul>`).join("")
    :`<p class="empty">Lista e goală. Scrie primul produs mai sus: lapte, pâine, roșii… și primești un sfat de economisire pentru fiecare.</p>`;
 }
+function renderBons(){
+  const all=Object.values(bons).sort((a,z)=>(z.date||"").localeCompare(a.date||"")||z.at-a.at);
+  const d=new Date(),mk=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+  const mon=all.filter(b=>(b.date||"").startsWith(mk));
+  const spent=mon.reduce((s,b)=>s+b.total,0),could=mon.reduce((s,b)=>s+bonSave(b),0),mb=(+st.budget||0)*4.3;
+  $("bons").innerHTML=`<h3>Bonurile tale</h3>${all.length?`<div class="bsum"><div><small>Cheltuit luna asta</small><strong>${money(spent)}</strong><small>din aproximativ ${money(mb)} pe lună</small></div><div><small>Puteai economisi</small><strong class="g">${money(could)}</strong><small>cu sfaturile de la produse</small></div></div>`+
+   all.map(b=>`<details class="bon"><summary><b>${esc(b.store||"Magazin")} · ${esc(fmtD(b.date))}</b><b>${money(b.total)}</b><span>${b.items.length} produse</span><span class="g">${bonSave(b)>0?"puteai economisi "+money(bonSave(b)):""}</span></summary>
+   ${b.items.map(i=>{const t=bonTip(i,b.store);return `<div class="bit"><span>${esc(i.name)}</span><span>${money(i.price)}</span>${t&&t.s>0.04?`<span class="tp">${esc(t.t)} <b>−${money(t.s)}</b></span>`:""}</div>`}).join("")}
+   <p><button type="button" data-bdel="${esc(b.id)}">Șterge bonul</button></p></details>`).join("")
+   :`<p class="empty" style="padding:8px 0">Scanează un bon după cumpărături: îți arăt cât ai cheltuit și unde puteai economisi.</p>`}`;
+}
+const fmtD=ds=>{if(!ds)return"";const[y,m,d]=ds.split("-");return d+"."+m+"."+y};
+const DE=[["froz",/spinat|broccoli|beeren|erbsen|fisch|lachs|crevett/],["meat",/poulet|huhn|hack|fleisch|rind|schwein|kalb|wurst|cervelat|schinken|salami/],["bread",/brot|zopf|gipfel|baguette|semmel|brotchen|weggli/],
+ ["water",/mineral|wasser|henniez|aproz|valser|evian|vittel/],["drink",/bier|saft|cola|rivella|eistee|ice tea|wein|limonade|sirup/],["treat",/schoko|schoggi|chips|gummi|biscuit|guetzli|praline|glace|snack/],
+ ["bulk",/wc|toilett|papier|waschmittel|spulmittel|tabs|haushalt|kuchenrolle/],["veg",/tomat|gurke|kartoffel|zwiebel|apfel|apfel|banane|salat|ruebli|karotte|peperoni|zucchetti|birne|orange|zitrone|trauben|kiwi|lauch|kohl/],
+ ["brand",/milch|joghurt|jogurt|butter|kase|eier|teigwaren|spaghetti|penne|pasta|reis|mehl|zucker|ol\b|kaffee|muesli|musli|cornflakes|rahm|quark|mozzarella|tee\b|konfi|honig|sauce|ketchup|senf|konserve|thon/]];
+function kindOf(n){const k=norm(n).replace(/[^a-z0-9 ]/g," ");for(const[kd,re]of DE)if(re.test(k))return kd;const c=find(n);return c?c[3]:""}
+function bonTip(i,store){const kd=kindOf(i.name);if(!kd||i.price<=0)return null;if(kd==="brand"&&/m-budget|prix ?garantie|\bbudget\b|\bprix\b/i.test(i.name))return null;return tip({kind:kd,price:i.price,qty:1},store)}
+function bonSave(b){return b.items.reduce((s,i)=>{const t=bonTip(i,b.store);return s+(t?t.s:0)},0)}
+
+/* receipt reading */
+function parseBon(res){
+  const L=[];for(const bl of res.blocks||[])for(const ln of bl.lines||[]){const r=ln.boundingBox;if(r&&ln.text)L.push({t:ln.text,y:(r.top+r.bottom)/2,h:r.bottom-r.top,x:r.left})}
+  let rows=[];
+  if(L.length){const hs=L.map(l=>l.h).sort((a,z)=>a-z),mh=hs[hs.length>>1]||20;L.sort((a,z)=>a.y-z.y);
+    const g=[];for(const l of L){const r=g.find(r=>Math.abs(r.y-l.y)<mh*.6);if(r){r.l.push(l)}else g.push({y:l.y,l:[l]})}
+    rows=g.sort((a,z)=>a.y-z.y).map(r=>r.l.sort((a,z)=>a.x-z.x).map(l=>l.t).join(" "))}
+  else rows=(res.text||"").split("\n");
+  const full=(res.text||rows.join("\n"));
+  const store=STORES.find(n=>new RegExp(n,"i").test(full))||"";
+  const dm=full.match(/(\d{1,2})[.\/](\d{1,2})[.\/](20\d{2}|\d{2})\b/);
+  let date="";if(dm){const y=dm[3].length===2?"20"+dm[3]:dm[3];date=y+"-"+dm[2].padStart(2,"0")+"-"+dm[1].padStart(2,"0")}
+  const out=[];let total=null;
+  for(const raw of rows){const t=raw.replace(/\s+/g," ").trim(),k=norm(t);
+    const m=t.match(/(-?\d{1,4}[.,]\d{2})\s*-?\s*[A-Z*]{0,2}\s*$/);if(!m)continue;
+    const price=parseFloat(m[1].replace(",","."));
+    if(/\btotal|summe|zu bezahlen|totale|betrag/.test(k)){total=price;break}
+    if(/mwst|tva|\biva\b|\bbar\b|ruckgeld|retour|karte|visa|master|maestro|twint|postfinance|cumulus|supercard|zwischen|subtotal|kasse|beleg|\buid\b|\btel\b|bon\b|rundung|chf \d/.test(k))continue;
+    let name=t.slice(0,m.index).replace(/\d+([.,]\d+)?\s*[x×*]\s*\d+[.,]\d{2}/gi,"").replace(/[\d.,\s%-]+$/,"").trim();
+    if(!/[a-zäöüéèà]{2}/i.test(name))continue;
+    out.push({name,price})}
+  return{store,date,items:out,total}}
+function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function openRev(r,info){rev={store:r.store||st.store,date:r.date||today(),items:r.items.length?r.items:[{name:"",price:0}],total:r.total};
+  $("rStore").innerHTML=STORES.concat(["Alt magazin"]).map(n=>`<option${n===rev.store?" selected":""}>${n}</option>`).join("");$("rDate").value=rev.date;
+  $("rInfo").textContent=info;drawRev();$("rev").classList.add("on");$("rev").scrollTop=0}
+function drawRev(){$("rLines").innerHTML=rev.items.map((i,n)=>`<div class="rl" data-n="${n}"><input aria-label="Produs" data-k="name" value="${esc(i.name)}"><input aria-label="Preț" type="number" step="0.05" inputmode="decimal" data-k="price" value="${i.price}"><button type="button" aria-label="Șterge rândul" data-rx="${n}">×</button></div>`).join("");revSum()}
+function revSum(){const s=rev.items.reduce((a,i)=>a+(+i.price||0),0);$("rSum").textContent=money(s)+(rev.total!=null&&Math.abs(rev.total-s)>0.04?` (pe bon: ${money(rev.total)})`:"")}
+$("rLines").addEventListener("input",e=>{const k=e.target.dataset.k;if(!k)return;const n=+e.target.closest(".rl").dataset.n;rev.items[n][k]=k==="price"?(parseFloat(e.target.value)||0):e.target.value;revSum()});
+$("rLines").addEventListener("click",e=>{const b=e.target.closest("[data-rx]");if(!b)return;rev.items.splice(+b.dataset.rx,1);drawRev()});
+$("rAdd").onclick=()=>{rev.items.push({name:"",price:0});drawRev();const ins=$("rLines").querySelectorAll("input[data-k=name]");ins[ins.length-1].focus()};
+$("rCancel").onclick=()=>{rev=null;$("rev").classList.remove("on")};
+$("rSave").onclick=()=>{const its=rev.items.filter(i=>i.name.trim()&&(+i.price||0)!==0).map(i=>({name:i.name.trim(),price:+i.price}));if(!its.length){$("rInfo").textContent="Adaugă cel puțin un produs cu preț.";return}
+  const b={id:"r"+Date.now()+Math.random().toString(36).slice(2,6),type:"bon",store:$("rStore").value,date:$("rDate").value||today(),items:its,total:its.reduce((a,i)=>a+i.price,0),at:Date.now()};
+  bons[b.id]=b;lsSave();cloud(b.id,b);rev=null;$("rev").classList.remove("on");renderBons();
+  const sv=bonSave(b);toast(sv>0?`Bon salvat. Puteai economisi ${money(sv)}.`:"Bon salvat.",()=>{delete bons[b.id];lsSave();cloud(b.id,null);renderBons()});$("bons").scrollIntoView({behavior:"smooth"})};
+$("bons").addEventListener("click",e=>{const b=e.target.closest("[data-bdel]");if(!b)return;const old=bons[b.dataset.bdel];delete bons[old.id];lsSave();cloud(old.id,null);renderBons();toast("Bon șters.",()=>{bons[old.id]=old;lsSave();cloud(old.id,old);renderBons()})});
+const Cap=window.Capacitor,native=!!(Cap&&Cap.isNativePlatform&&Cap.isNativePlatform());
+$("scanBtn").onclick=async()=>{
+  if(!native){$("bonFile").click();return}
+  try{const cam=Cap.registerPlugin("Camera"),ocr=Cap.registerPlugin("CapacitorPluginMlKitTextRecognition");
+    const ph=await cam.getPhoto({quality:85,width:2000,correctOrientation:true,resultType:"base64",source:"PROMPT",promptLabelHeader:"Bonul",promptLabelPhoto:"Din galerie",promptLabelPicture:"Fă o poză",promptLabelCancel:"Renunță"});
+    $("scanBtn").textContent="Citesc bonul…";
+    const res=await ocr.detectText({base64Image:ph.base64String,rotation:0});
+    const r=parseBon(res);
+    openRev(r,r.items.length?`Am găsit ${r.items.length} produse. Verifică numele și prețurile, corectează ce nu e bine, apoi salvează.`:"Nu am putut citi produsele. Încearcă o poză mai clară, dreaptă și bine luminată, sau scrie produsele aici.");
+  }catch(e){if(!/cancel/i.test(String(e&&e.message)))toast("Nu am putut citi bonul. Încearcă din nou.")}
+  finally{$("scanBtn").textContent="Scanează bonul"}};
+$("bonFile").onchange=()=>{$("bonFile").value="";openRev({items:[]},"Citirea automată a bonului merge în aplicația de pe telefon. Aici poți scrie produsele de mână.")};
+
 function row(it){const t=tip(it),id=esc(it.id),p=it.price*it.qty;
   return `<li class="${it.done?"done":""}${open===it.id?" open":""}" data-id="${id}"><input type="checkbox" class="ck" data-a="done" aria-label="Cumpărat" ${it.done?"checked":""}>
   <div><div class="nm2">${esc(it.name)}</div><div class="q">${it.qty} × ${money(it.price)} <button type="button" class="lnk" data-a="edit">modifică</button></div></div>
@@ -205,10 +312,11 @@ lsLoad();render();
     const uid=await u.id();if(!uid)return;base="data/users/"+uid;
     d.collection(base).onSnapshot(snap=>{
       if(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length)return;
-      const first=!db;db=d;const fresh={};let s=null;
-      for(const x of snap.docs){const v=x.data();if(!v)continue;if(v.id==="settings")s=v;else if(v.name)fresh[v.id||x.id]={...v}}
+      const first=!db;db=d;const fresh={},fb={};let s=null;
+      for(const x of snap.docs){const v=x.data();if(!v)continue;if(v.id==="settings")s=v;else if(v.type==="bon")fb[v.id]={...v};else if(v.name)fresh[v.id||x.id]={...v}}
       if(first){for(const it of Object.values(items))if(!fresh[it.id]){fresh[it.id]=it;d.doc(base+"/"+it.id).set(it).catch(()=>{})}}
-      items=fresh;if(s){const{id:_,...r}=s;st={...st,...r}}
+      if(first){for(const b of Object.values(bons))if(!fb[b.id]){fb[b.id]=b;d.doc(base+"/"+b.id).set(b).catch(()=>{})}}
+      bons=fb;items=fresh;if(s){const{id:_,...r}=s;st={...st,...r}}
       lsSave();render();$("status").textContent="Salvat în contul tău";
     },()=>{});
   }catch(e){}
