@@ -130,7 +130,7 @@ li.open .ed{display:grid}
 
   <section class="bons" id="bons"></section>
   <div class="foot"><button type="button" id="clrDone">Șterge ce am cumpărat</button><button type="button" id="clrAll">Listă nouă</button></div>
-  <p class="note">Prețurile și economiile sunt estimări orientative, nu prețuri din magazin. Poți scrie prețul tău la fiecare produs.</p>
+  <p class="note">Prețurile și economiile sunt estimări orientative, nu prețuri din magazin. Poți scrie prețul tău la fiecare produs. Versiunea __BUILD__.</p>
 </div></main>
 
 <div id="rev" role="dialog" aria-modal="true" aria-labelledby="revT">
@@ -189,7 +189,7 @@ function toast(m,fn){undo=fn;$("tMsg").textContent=m;$("tUndo").hidden=!fn;$("to
 function render(){renderBons();
   const all=Object.values(items);let tot=0,saved=0,pos=0;
   for(const it of all){tot+=eff(it);if(it.applied)saved+=it.saved||0;else pos+=tip(it).s}
-  const b=+st.budget||0,ws=weekStart(),spent=Object.values(bons).filter(x=>(x.date||"")>=ws).reduce((a,x)=>a+x.total,0),plan=all.filter(i=>!i.done).reduce((a,i)=>a+eff(i),0),left=b-spent;
+  const b=+st.budget||0,ws=weekStart(),wsT=new Date(ws+"T00:00:00").getTime(),spent=Object.values(bons).filter(x=>(x.date||"")>=ws||(x.at||0)>=wsT).reduce((a,x)=>a+x.total,0),plan=all.filter(i=>!i.done).reduce((a,i)=>a+eff(i),0),left=b-spent;
   $("tTot").textContent=money(spent);$("tLeft").textContent=money(left);$("tLeft").className=left<0?"r":"";
   $("lList").textContent=money(plan);$("lAfter").textContent=money(left-plan);
   $("tSaved").textContent=money(saved);$("lBud").textContent=money(b);$("lPos").textContent=money(pos);$("lCnt").textContent=all.length;
