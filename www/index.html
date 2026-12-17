@@ -226,11 +226,15 @@ function bonSave(b){return b.items.reduce((s,i)=>{const t=bonTip(i,b.store);retu
 
 /* receipt reading */
 function parseBon(res){
-  const L=[];for(const bl of res.blocks||[])for(const ln of bl.lines||[]){const r=ln.boundingBox;if(r&&ln.text)L.push({t:ln.text,y:(r.top+r.bottom)/2,h:r.bottom-r.top,x:r.left})}
+  const PR=/(-?\d{1,4}[.,]\d{2})\s*-?\s*[A-Z*]{0,2}\s*$/,ONLY=/^\s*-?\d{1,4}[.,]\d{2}\s*-?\s*[A-Z*]{0,2}\s*$/;
+  const L=[];for(const bl of res.blocks||[])for(const ln of bl.lines||[]){const r=ln.boundingBox;if(r&&ln.text)L.push({t:ln.text.trim(),y:(r.top+r.bottom)/2,h:Math.max(1,r.bottom-r.top),x:r.left,x2:r.right})}
   let rows=[];
   if(L.length){const hs=L.map(l=>l.h).sort((a,z)=>a-z),mh=hs[hs.length>>1]||20;L.sort((a,z)=>a.y-z.y);
-    const g=[];for(const l of L){const r=g.find(r=>Math.abs(r.y-l.y)<mh*.6);if(r){r.l.push(l)}else g.push({y:l.y,l:[l]})}
-    rows=g.sort((a,z)=>a.y-z.y).map(r=>r.l.sort((a,z)=>a.x-z.x).map(l=>l.t).join(" "))}
+    const prices=L.filter(l=>ONLY.test(l.t)),names=L.filter(l=>!ONLY.test(l.t));
+    const pairs=new Map();
+    for(const p of prices){let best=null,bd=1e9;for(const n of names){if(n.x>=p.x)continue;const dy=Math.abs(n.y-p.y);if(dy<mh*1.1&&dy<bd){bd=dy;best=n}}
+      if(best){const o=pairs.get(best);if(!o||o.d>bd)pairs.set(best,{p,d:bd})}}
+    rows=names.map(n=>({y:n.y,t:pairs.has(n)&&!PR.test(n.t)?n.t+" "+pairs.get(n).p.t:n.t})).sort((a,z)=>a.y-z.y).map(r=>r.t)}
   else rows=(res.text||"").split("\n");
   const full=(res.text||rows.join("\n"));
   const store=STORES.find(n=>new RegExp(n,"i").test(full))||"";
@@ -238,14 +242,14 @@ function parseBon(res){
   let date="";if(dm){const y=dm[3].length===2?"20"+dm[3]:dm[3];date=y+"-"+dm[2].padStart(2,"0")+"-"+dm[1].padStart(2,"0")}
   const out=[];let total=null;
   for(const raw of rows){const t=raw.replace(/\s+/g," ").trim(),k=norm(t);
-    const m=t.match(/(-?\d{1,4}[.,]\d{2})\s*-?\s*[A-Z*]{0,2}\s*$/);if(!m)continue;
+    const m=t.match(PR);if(!m)continue;
     const price=parseFloat(m[1].replace(",","."));
     if(/\btotal|summe|zu bezahlen|totale|betrag/.test(k)){total=price;break}
     if(/mwst|tva|\biva\b|\bbar\b|ruckgeld|retour|karte|visa|master|maestro|twint|postfinance|cumulus|supercard|zwischen|subtotal|kasse|beleg|\buid\b|\btel\b|bon\b|rundung|chf \d/.test(k))continue;
     let name=t.slice(0,m.index).replace(/\d+([.,]\d+)?\s*[x×*]\s*\d+[.,]\d{2}/gi,"").replace(/[\d.,\s%-]+$/,"").trim();
     if(!/[a-zäöüéèà]{2}/i.test(name))continue;
     out.push({name,price})}
-  return{store,date,items:out,total}}
+  return{store,date,items:out,total,raw:full}}
 function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function openRev(r,info){rev={store:r.store||st.store,date:r.date||today(),items:r.items.length?r.items:[{name:"",price:0}],total:r.total};
   $("rStore").innerHTML=STORES.concat(["Alt magazin"]).map(n=>`<option${n===rev.store?" selected":""}>${n}</option>`).join("");$("rDate").value=rev.date;
@@ -269,8 +273,8 @@ $("scanBtn").onclick=async()=>{
     $("scanBtn").textContent="Citesc bonul…";
     const res=await ocr.detectText({base64Image:ph.base64String,rotation:0});
     const r=parseBon(res);
-    openRev(r,r.items.length?`Am găsit ${r.items.length} produse. Verifică numele și prețurile, corectează ce nu e bine, apoi salvează.`:"Nu am putut citi produsele. Încearcă o poză mai clară, dreaptă și bine luminată, sau scrie produsele aici.");
-  }catch(e){if(!/cancel/i.test(String(e&&e.message)))toast("Nu am putut citi bonul. Încearcă din nou.")}
+    openRev(r,r.items.length?`Am găsit ${r.items.length} produse. Verifică numele și prețurile, corectează ce nu e bine, apoi salvează.`:"Nu am găsit produse cu preț. Încearcă o poză mai clară, dreaptă și bine luminată, sau scrie produsele aici."+(r.raw?" Text citit: "+r.raw.slice(0,400).replace(/\n/g," / "):" Nu s-a citit niciun text."));
+  }catch(e){const m=String(e&&e.message||e);if(!/cancel/i.test(m))toast(/download|module|unavailable/i.test(m)?"Telefonul descarcă acum modulul de citire text. Încearcă din nou peste un minut, cu internet.":"Nu am putut citi bonul ("+m.slice(0,120)+"). Încearcă din nou.")}
   finally{$("scanBtn").textContent="Scanează bonul"}};
 $("bonFile").onchange=()=>{$("bonFile").value="";openRev({items:[]},"Citirea automată a bonului merge în aplicația de pe telefon. Aici poți scrie produsele de mână.")};
 
