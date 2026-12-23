@@ -69,7 +69,8 @@ li.open .ed{display:grid}
 .note{color:var(--mut);font-size:14px;margin:8px 0 40px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#14161a;color:#fff;padding:8px 8px 8px 16px;border-radius:10px;display:none;align-items:center;gap:12px;max-width:calc(100% - 32px);box-shadow:0 4px 16px #0005}
 #toast button{color:#fff;min-height:40px}
-.scan{display:flex;margin:4px 0 0}
+.scan{display:flex;gap:10px;margin:4px 0 0}
+#micBtn{background:var(--ink)!important;border-color:var(--ink)!important;color:var(--bg)!important;box-shadow:var(--sh)!important}
 .scan button{flex:1;min-height:52px;font-size:17px;background:var(--red);border-color:var(--red);color:#fff}
 #rev{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:5;display:none;padding:16px max(4vw,16px) 110px}
 #rev.on{display:block}
@@ -153,7 +154,7 @@ li{border-bottom-color:var(--line)}
 
   <div class="big" id="big"></div>
 
-  <div class="scan"><button type="button" id="scanBtn">Scanează bonul</button></div>
+  <div class="scan"><button type="button" id="micBtn"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Spune lista</button><button type="button" id="scanBtn">Scanează bonul</button></div>
   <input type="file" id="bonFile" accept="image/*" hidden>
   <form id="f" autocomplete="off">
     <label class="nm">Produs<input id="fName" list="cat" required placeholder="ex. lapte, pâine, spanac"></label>
@@ -193,9 +194,104 @@ const CAT=[["Lapte 1 l",1,1.6,"brand"],["Iaurt",1,0.9,"brand"],["Unt 250 g",1,3.
 ["Spanac",0,4,"froz"],["Broccoli",0,3.5,"froz"],["Fructe de pădure",0,5,"froz"],["Mazăre",0,3.5,"froz"],
 ["Piept de pui 500 g",2,12,"meat"],["Carne tocată 500 g",2,9,"meat"],["Pește",2,10,"froz"],
 ["Apă plată 6 × 1,5 l",5,4,"water"],["Suc 1 l",5,2.5,"drink"],["Bere 6 buc",5,9,"drink"],
-["Ciocolată",6,2,"treat"],["Chips",6,3.5,"treat"],["Detergent vase",7,3.5,"bulk"],["Detergent rufe",7,15,"bulk"],["Hârtie igienică",7,8,"bulk"]];
+["Ciocolată",6,2,"treat"],["Chips",6,3.5,"treat"],["Detergent vase",7,3.5,"bulk"],["Detergent rufe",7,15,"bulk"],["Hârtie igienică",7,8,"bulk"],
+["Muștar",4,1.2,"brand",["mustar","senf"]],
+["Ketchup",4,1.5,"brand",[]],
+["Maioneză",4,1.8,"brand",["maioneza","mayonnaise"]],
+["Sare",4,0.6,"brand",[]],
+["Piper",4,1.5,"brand",[]],
+["Oțet",4,1,"brand",["otet","essig"]],
+["Sos de roșii",4,1,"brand",["sos rosii","passata","tomatensauce"]],
+["Roșii în conservă",4,0.8,"brand",["rosii conserva","pelati"]],
+["Ton în conservă",4,1.5,"brand",["ton","thon"]],
+["Fasole conservă",4,1,"brand",["fasole"]],
+["Porumb conservă",4,1,"brand",["porumb"]],
+["Linte",4,2,"brand",[]],
+["Mălai",4,1.8,"brand",["malai","polenta"]],
+["Griș",4,1.5,"brand",["gris"]],
+["Fulgi de ovăz",4,1.2,"brand",["ovaz","haferflocken"]],
+["Miere",4,4,"brand",[]],
+["Gem",4,2,"brand",["dulceata","konfitüre"]],
+["Nutella",4,4,"brand",["crema de ciocolata"]],
+["Ceai",4,1.5,"brand",[]],
+["Cacao",4,3,"brand",[]],
+["Drojdie",4,0.5,"brand",[]],
+["Bulion",4,1.5,"brand",["supa cub","bouillon"]],
+["Smântână",1,1.5,"brand",["smantana","rahm","sauerrahm"]],
+["Brânză telemea",1,4,"brand",["telemea","feta","branza"]],
+["Mozzarella",1,1,"brand",[]],
+["Brânză de vaci",1,2,"brand",["branza de vaci","quark","cottage"]],
+["Frișcă",1,2,"brand",["frisca","schlagrahm"]],
+["Lapte bătut",1,1.5,"brand",["sana","kefir","lapte batut"]],
+["Parmezan",1,4,"brand",[]],
+["Cârnați",2,4,"meat",["carnati","wurst","cervelat"]],
+["Salam",2,3,"meat",["salami"]],
+["Șuncă",2,3,"meat",["sunca","schinken"]],
+["Pulpe de pui",2,7,"meat",["pulpe","poulet schenkel"]],
+["Carne de porc",2,9,"meat",["porc","schwein"]],
+["Carne de vită",2,14,"meat",["vita","rind"]],
+["Mici",2,7,"meat",[]],
+["Somon",2,8,"froz",["lachs"]],
+["Creveți",2,7,"froz",["creveti","crevetten"]],
+["Pizza congelată",8,3,"froz",["pizza"]],
+["Cartofi prăjiți congelați",8,3,"froz",["cartofi prajiti","pommes frites"]],
+["Legume congelate",0,2.5,"froz",["legume mix"]],
+["Înghețată",6,4,"treat",["inghetata","glace"]],
+["Covrigi",3,1.5,"bread",[]],
+["Croissant",3,0.6,"bread",["gipfeli","corn"]],
+["Chifle",3,2,"bread",["chifla","weggli"]],
+["Pâine toast",3,1.5,"bread",["toast"]],
+["Ardei",0,3,"veg",["peperoni"]],
+["Morcovi",0,1.8,"veg",["morcov","karotten","rüebli"]],
+["Usturoi",0,1,"veg",[]],
+["Salată verde",0,1.5,"veg",["salata","salat"]],
+["Varză",0,2,"veg",["varza","kohl"]],
+["Dovlecei",0,3,"veg",["dovlecel","zucchetti"]],
+["Vinete",0,3,"veg",["vanata","auberginen"]],
+["Ciuperci",0,2.5,"veg",["champignons"]],
+["Lămâi",0,2,"veg",["lamaie","lamai","zitronen"]],
+["Portocale",0,3,"veg",["portocala","orangen"]],
+["Mandarine",0,3,"veg",["clementine"]],
+["Struguri",0,4,"veg",["trauben"]],
+["Pere",0,3.5,"veg",["para","birnen"]],
+["Kiwi",0,2.5,"veg",[]],
+["Avocado",0,1.5,"veg",[]],
+["Pepene",0,4,"veg",[]],
+["Cola",5,1.5,"drink",["coca cola"]],
+["Vin",5,5,"drink",[]],
+["Lapte de ovăz",5,1.8,"brand",["lapte ovaz"]],
+["Sirop",5,2.5,"drink",[]],
+["Cafea capsule",4,3.5,"brand",["capsule"]],
+["Biscuiți",6,1.5,"treat",["biscuiti","guetzli"]],
+["Napolitane",6,1.5,"treat",[]],
+["Bomboane",6,2,"treat",[]],
+["Alune",6,2.5,"treat",["arahide","erdnüsse"]],
+["Șervețele",7,2,"bulk",["servetele","taschentücher"]],
+["Prosoape de hârtie",7,3,"bulk",["prosoape hartie","haushaltpapier"]],
+["Saci de gunoi",7,3,"bulk",["saci gunoi","kehrichtsäcke"]],
+["Săpun",7,1.5,"bulk",["sapun","seife"]],
+["Șampon",7,2.5,"bulk",["sampon","shampoo"]],
+["Gel de duș",7,2,"bulk",["gel dus","duschgel"]],
+["Pastă de dinți",7,1.5,"bulk",["pasta de dinti","zahnpasta"]],
+["Periuță de dinți",7,2,"bulk",["periuta"]],
+["Deodorant",7,3,"bulk",[]],
+["Scutece",7,9,"bulk",["pampers"]],
+["Șervețele umede",7,2,"bulk",["servetele umede"]],
+["Balsam rufe",7,4,"bulk",["balsam"]],
+["Burete vase",7,1.5,"bulk",["bureti"]],
+["Folie alimentară",7,2,"bulk",["folie"]],
+["Hrană pisici",8,4,"bulk",["mancare pisici","katzenfutter"]],
+["Hrană câini",8,5,"bulk",["mancare caini","hundefutter"]],
+["Baterii",8,5,"bulk",[]],
+["Pungi congelator",7,2,"bulk",["pungi"]]];
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
-const find=n=>{const k=norm(n);return CAT.find(c=>norm(c[0])===k)||CAT.find(c=>{const a=norm(c[0]).split(" ")[0];return k.startsWith(a)||a.startsWith(k.split(" ")[0])&&k.length>2})};
+const stem=w=>w.slice(0,Math.max(4,w.length-2));
+const find=n=>{const k=norm(n);if(!k)return null;const w=k.split(" ")[0];
+  return CAT.find(c=>norm(c[0])===k||(c[4]||[]).some(a=>norm(a)===k))
+   ||CAT.find(c=>[c[0],...(c[4]||[])].some(x=>{const a=norm(x).split(" ")[0];return k.startsWith(a)||(w.length>3&&a.length>3&&stem(a)===stem(w))}))};
+let myPrices={};try{myPrices=JSON.parse(localStorage.getItem("cos-preturi")||"{}")}catch(e){}
+const rememberPrice=(n,p)=>{if(!(p>0))return;myPrices[norm(n)]=p;try{localStorage.setItem("cos-preturi",JSON.stringify(myPrices))}catch(e){}};
+const priceFor=(n,c)=>{const k=norm(n);if(myPrices[k])return myPrices[k];return c?c[2]:0};
 const money=v=>(Math.round(v*20)/20).toFixed(2)+" CHF";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let bons={},rev=null,items={},st={budget:120,store:"Migros",bag:false},db=null,base=null,undo=null,tT=0,open=null;
@@ -290,6 +386,23 @@ function parseBon(res){
     out.push({name,price})}
   return{store,date,items:out,total,raw:full}}
 function weekStart(){const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+const NUM={un:1,o:1,unu:1,una:1,doi:2,doua:2,trei:3,patru:4,cinci:5,sase:6,sapte:7,opt:8,noua:9,zece:10,ein:1,eine:1,zwei:2,drei:3,vier:4,funf:5};
+function parseSpoken(t){let k=" "+norm(t).replace(/[.!?]/g," ")+" ";
+  k=k.replace(/\b(te rog|pune|trece|adauga|scrie|baga|pe lista|in lista|lista|mai|si apoi|apoi)\b/g," ");
+  return k.split(/,|\bsi\b|\bplus\b|\bund\b|\bcu\b/).map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean).map(x=>{let q=1;const m=x.match(/^(\d+)\s+(.*)$/);
+    if(m){q=+m[1];x=m[2]}else{const w=x.split(" ");if(NUM[w[0]]&&w.length>1){q=NUM[w[0]];x=w.slice(1).join(" ")}}
+    x=x.replace(/^(de|niste|cateva|bucati|buc)\s+/,"");const c=find(x);return{name:c?c[0]:x.charAt(0).toUpperCase()+x.slice(1),q,c}}).filter(i=>i.name.length>1)}
+function addSpoken(text){const list=parseSpoken(text);if(!list.length){toast("Nu am înțeles produsele. Încearcă din nou.");return}
+  const added=list.map(({name,q,c},n)=>{const it={id:"i"+Date.now()+n+Math.random().toString(36).slice(2,5),name,cat:c?c[1]:8,kind:c?c[3]:"",qty:q,price:priceFor(name,c),done:false,applied:false,at:Date.now()+n};put(it);return it});
+  toast("Am adăugat: "+added.map(i=>i.name).join(", ")+".",()=>added.forEach(i=>del(i.id)))}
+$("micBtn").onclick=async()=>{
+  if(!native){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast("Dictarea merge în aplicația de pe telefon.");return}
+    const r=new SR();r.lang="ro-RO";r.onresult=e=>addSpoken(e.results[0][0].transcript);r.onerror=()=>toast("Nu am putut asculta.");r.start();return}
+  const call=(m,o)=>{const P=Cap.Plugins&&Cap.Plugins.SpeechRecognition;return P&&typeof P[m]==="function"?P[m](o||{}):Cap.nativePromise("SpeechRecognition",m,o||{})};
+  try{const pr=await call("requestPermissions");if(pr&&pr.speechRecognition&&pr.speechRecognition!=="granted"){toast("Permite accesul la microfon din setările telefonului.");return}
+    const res=await call("start",{language:"ro-RO",maxResults:1,popup:true,prompt:"Spune produsele, de ex.: ouă, lapte și pâine"});
+    const t=res&&res.matches&&res.matches[0];if(t)addSpoken(t)}
+  catch(e){const m=String(e&&e.message||e);if(!/^0$|cancel/i.test(m))toast("Dictarea nu a mers ("+m.slice(0,80)+").")}};
 function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function openRev(r,info){rev={store:r.store||st.store,date:r.date||today(),items:r.items.length?r.items:[{name:"",price:0}],total:r.total};
   $("rStore").innerHTML=STORES.concat(["Alt magazin"]).map(n=>`<option${n===rev.store?" selected":""}>${n}</option>`).join("");$("rDate").value=rev.date;
@@ -302,7 +415,7 @@ $("rAdd").onclick=()=>{rev.items.push({name:"",price:0});drawRev();const ins=$("
 $("rCancel").onclick=()=>{rev=null;$("rev").classList.remove("on")};
 $("rSave").onclick=()=>{const its=rev.items.filter(i=>i.name.trim()&&(+i.price||0)!==0).map(i=>({name:i.name.trim(),price:+i.price}));if(!its.length){$("rInfo").textContent="Adaugă cel puțin un produs cu preț.";return}
   const b={id:"r"+Date.now()+Math.random().toString(36).slice(2,6),type:"bon",store:$("rStore").value,date:$("rDate").value||today(),items:its,total:its.reduce((a,i)=>a+i.price,0),at:Date.now()};
-  bons[b.id]=b;lsSave();cloud(b.id,b);rev=null;$("rev").classList.remove("on");render();
+  its.forEach(i=>rememberPrice(i.name,i.price));bons[b.id]=b;lsSave();cloud(b.id,b);rev=null;$("rev").classList.remove("on");render();
   const sv=bonSave(b);toast(sv>0?`Bon salvat. Puteai economisi ${money(sv)}.`:"Bon salvat.",()=>{delete bons[b.id];lsSave();cloud(b.id,null);render()});$("bons").scrollIntoView({behavior:"smooth"})};
 $("bons").addEventListener("click",e=>{const b=e.target.closest("[data-bdel]");if(!b)return;const old=bons[b.dataset.bdel];delete bons[old.id];lsSave();cloud(old.id,null);render();toast("Bon șters.",()=>{bons[old.id]=old;lsSave();cloud(old.id,old);render()})});
 const Cap=window.Capacitor,native=!!(Cap&&Cap.isNativePlatform&&Cap.isNativePlatform());
@@ -321,7 +434,7 @@ $("bonFile").onchange=()=>{$("bonFile").value="";openRev({items:[]},"Citirea aut
 
 function row(it){const t=tip(it),id=esc(it.id),p=it.price*it.qty;
   return `<li class="${it.done?"done":""}${open===it.id?" open":""}" data-id="${id}"><input type="checkbox" class="ck" data-a="done" aria-label="Cumpărat" ${it.done?"checked":""}>
-  <div><div class="nm2">${esc(it.name)}</div><div class="q">${it.qty} × ${money(it.price)} <button type="button" class="lnk" data-a="edit">modifică</button></div></div>
+  <div><div class="nm2">${esc(it.name)}</div><div class="q">${it.price>0?`${it.qty} × ${money(it.price)}`:`${it.qty} buc · preț necunoscut`} <button type="button" class="lnk" data-a="edit">${it.price>0?"modifică":"scrie prețul"}</button></div></div>
   <div class="pr">${it.applied?`<s>${money(p)}</s>`:""}${money(eff(it))}</div>
   <div class="tip">${it.applied?`<span class="ap">Sfat aplicat: −${money(it.saved)}</span><button type="button" data-a="unapply">Anulează</button>`
    :`<span>${esc(t.t)}${t.s>0?` <b>−${money(t.s)}</b>`:""}</span>${t.s>0?`<button type="button" data-a="apply">Aplic sfatul</button>`:""}`}</div>
@@ -332,8 +445,8 @@ function row(it){const t=tip(it),id=esc(it.id),p=it.price*it.qty;
 $("cat").innerHTML=CAT.map(c=>`<option value="${esc(c[0])}">`).join("");
 $("f").addEventListener("submit",e=>{e.preventDefault();const n=$("fName").value.trim();if(!n)return;const c=find(n);
   const pr=parseFloat($("fPrice").value);
-  const it={id:"i"+Date.now()+Math.random().toString(36).slice(2,6),name:n,cat:c?c[1]:8,kind:c?c[3]:"",qty:Math.max(1,parseInt($("fQty").value)||1),price:isNaN(pr)?(c?c[2]:0):pr,done:false,applied:false,at:Date.now()};
-  put(it);$("fName").value="";$("fQty").value=1;$("fPrice").value="";$("fName").focus();toast(`${it.name} adăugat.`,()=>del(it.id))});
+  const it={id:"i"+Date.now()+Math.random().toString(36).slice(2,6),name:n,cat:c?c[1]:8,kind:c?c[3]:"",qty:Math.max(1,parseInt($("fQty").value)||1),price:isNaN(pr)?priceFor(n,c):pr,done:false,applied:false,at:Date.now()};
+  if(!isNaN(pr))rememberPrice(n,pr);put(it);$("fName").value="";$("fQty").value=1;$("fPrice").value="";$("fName").focus();toast(`${it.name} adăugat.`,()=>del(it.id))});
 $("fName").addEventListener("change",()=>{const c=find($("fName").value);if(c&&!$("fPrice").value)$("fPrice").placeholder=c[2].toFixed(2)+" (orientativ)";else if(!c)$("fPrice").placeholder="auto"});
 $("list").addEventListener("click",e=>{const el=e.target.closest("[data-a]");if(!el)return;const id=el.closest("li").dataset.id,it={...items[id]},a=el.dataset.a;if(!items[id])return;
   if(a==="done"){it.done=el.checked;put(it)}
@@ -342,7 +455,7 @@ $("list").addEventListener("click",e=>{const el=e.target.closest("[data-a]");if(
   if(a==="edit"){open=open===id?null:id;render()}
   if(a==="del"){open=null;del(id);toast(`${it.name} șters.`,()=>put(it))}});
 $("list").addEventListener("change",e=>{const f=e.target.dataset.f;if(!f)return;const id=e.target.closest("li").dataset.id,it={...items[id]};
-  const v=parseFloat(e.target.value);if(isNaN(v))return;it[f]=f==="qty"?Math.max(1,Math.round(v)):Math.max(0,v);if(it.applied)it.saved=tip(it).s;put(it)});
+  const v=parseFloat(e.target.value);if(isNaN(v))return;it[f]=f==="qty"?Math.max(1,Math.round(v)):Math.max(0,v);if(f==="price")rememberPrice(it.name,it[f]);if(it.applied)it.saved=tip(it).s;put(it)});
 $("stores").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(!b)return;st.store=b.dataset.s;for(const it of Object.values(items))if(it.applied)it.saved=tip(it).s;putSt();for(const it of Object.values(items))if(it.applied)cloud(it.id,it)});
 $("bud").addEventListener("change",()=>{st.budget=Math.max(0,parseFloat($("bud").value)||0);putSt()});
 $("big").addEventListener("change",e=>{if(e.target.id==="bag"){st.bag=e.target.checked;putSt()}});
