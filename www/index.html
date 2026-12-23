@@ -131,6 +131,14 @@ h2{border-bottom-width:2px}
 li{border-bottom-color:var(--line)}
 .foot button{border-radius:999px}
 @media(max-width:560px){.top{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+#listen{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:9;padding:24px}
+#listen.on{display:flex}
+#listen>div{background:var(--bg);color:var(--ink);border-radius:24px;padding:28px 24px;text-align:center;max-width:340px;box-shadow:var(--sh)}
+#listen b{font-size:24px;display:block;margin-top:14px}
+#listen p{color:var(--mut);margin:6px 0 18px}
+#listen .dot{width:72px;height:72px;border-radius:50%;background:var(--red);margin:0 auto;animation:pl 1.2s ease-in-out infinite}
+@keyframes pl{0%,100%{transform:scale(.85);opacity:.8}50%{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){#listen .dot{animation:none}}
 </style>
 </head>
 <body>
@@ -179,6 +187,7 @@ li{border-bottom-color:var(--line)}
   <button type="button" id="rAdd">+ Adaugă un rând</button>
   <div class="rbar"><b id="rSum">0.00 CHF</b><div><button type="button" id="rCancel">Renunță</button><button type="button" class="pri" id="rSave">Salvează bonul</button></div></div>
 </div>
+<div id="listen" role="dialog" aria-live="polite"><div><div class="dot"></div><b>Te ascult…</b><p>Spune produsele, de exemplu: ouă, lapte și pâine</p><button type="button" id="listenStop">Gata</button></div></div>
 <div id="toast" role="status"><span id="tMsg"></span><button id="tUndo" type="button">Anulează</button></div>
 
 <script>
@@ -392,17 +401,21 @@ function parseSpoken(t){let k=" "+norm(t).replace(/[.!?]/g," ")+" ";
   return k.split(/,|\bsi\b|\bplus\b|\bund\b|\bcu\b/).map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean).map(x=>{let q=1;const m=x.match(/^(\d+)\s+(.*)$/);
     if(m){q=+m[1];x=m[2]}else{const w=x.split(" ");if(NUM[w[0]]&&w.length>1){q=NUM[w[0]];x=w.slice(1).join(" ")}}
     x=x.replace(/^(de|niste|cateva|bucati|buc)\s+/,"");const c=find(x);return{name:c?c[0]:x.charAt(0).toUpperCase()+x.slice(1),q,c}}).filter(i=>i.name.length>1)}
-function addSpoken(text){const list=parseSpoken(text);if(!list.length){toast("Nu am înțeles produsele. Încearcă din nou.");return}
+function addSpoken(text){const list=parseSpoken(text);if(!list.length){toast("Am auzit „"+text+"”, dar nu am găsit produse.");return}
   const added=list.map(({name,q,c},n)=>{const it={id:"i"+Date.now()+n+Math.random().toString(36).slice(2,5),name,cat:c?c[1]:8,kind:c?c[3]:"",qty:q,price:priceFor(name,c),done:false,applied:false,at:Date.now()+n};put(it);return it});
-  toast("Am adăugat: "+added.map(i=>i.name).join(", ")+".",()=>added.forEach(i=>del(i.id)))}
+  toast("Am auzit „"+text+"”. Am adăugat: "+added.map(i=>i.name).join(", ")+".",()=>added.forEach(i=>del(i.id)))}
 $("micBtn").onclick=async()=>{
   if(!native){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast("Dictarea merge în aplicația de pe telefon.");return}
     const r=new SR();r.lang="ro-RO";r.onresult=e=>addSpoken(e.results[0][0].transcript);r.onerror=()=>toast("Nu am putut asculta.");r.start();return}
   const call=(m,o)=>{const P=Cap.Plugins&&Cap.Plugins.SpeechRecognition;return P&&typeof P[m]==="function"?P[m](o||{}):Cap.nativePromise("SpeechRecognition",m,o||{})};
   try{const pr=await call("requestPermissions");if(pr&&pr.speechRecognition&&pr.speechRecognition!=="granted"){toast("Permite accesul la microfon din setările telefonului.");return}
-    const res=await call("start",{language:"ro-RO",maxResults:1,popup:true,prompt:"Spune produsele, de ex.: ouă, lapte și pâine"});
-    const t=res&&res.matches&&res.matches[0];if(t)addSpoken(t)}
-  catch(e){const m=String(e&&e.message||e);if(!/^0$|cancel/i.test(m))toast("Dictarea nu a mers ("+m.slice(0,80)+").")}};
+    $("listen").classList.add("on");
+    const res=await call("start",{language:"ro-RO",maxResults:1,popup:false,partialResults:false});
+    $("listen").classList.remove("on");
+    const t=res&&res.matches&&res.matches[0];
+    if(t)addSpoken(t);else toast("Nu am auzit nimic. Încearcă din nou, mai aproape de telefon.")}
+  catch(e){$("listen").classList.remove("on");const m=String(e&&e.message||e);if(!/^0$|cancel/i.test(m))toast(/match|speech timeout|no speech/i.test(m)?"Nu am înțeles. Încearcă din nou, mai rar.":"Dictarea nu a mers ("+m.slice(0,80)+").")}};
+$("listenStop").onclick=()=>{$("listen").classList.remove("on");try{const P=Cap.Plugins&&Cap.Plugins.SpeechRecognition;P&&P.stop?P.stop():Cap.nativePromise("SpeechRecognition","stop",{})}catch(e){}};
 function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function openRev(r,info){rev={store:r.store||st.store,date:r.date||today(),items:r.items.length?r.items:[{name:"",price:0}],total:r.total};
   $("rStore").innerHTML=STORES.concat(["Alt magazin"]).map(n=>`<option${n===rev.store?" selected":""}>${n}</option>`).join("");$("rDate").value=rev.date;
