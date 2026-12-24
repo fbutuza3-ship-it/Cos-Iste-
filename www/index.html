@@ -198,6 +198,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline-color:ligh
   <h2 id="revT">Verifică bonul</h2>
   <p class="rinfo" id="rInfo"></p>
   <div class="row2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><label>Magazin<select id="rStore"></select></label><label>Data<input type="date" id="rDate"></label></div>
+  <label style="margin:6px 0 4px">Totalul de pe bon (CHF) – acesta se scade din buget<input type="number" id="rTotal" step="0.05" min="0" inputmode="decimal"></label>
+  <p class="rinfo" id="rDiff"></p>
   <div id="rLines"></div>
   <button type="button" id="rAdd">+ Adaugă un rând</button>
   <div class="rbar"><b id="rSum">0.00 CHF</b><div><button type="button" id="rCancel">Renunță</button><button type="button" class="pri" id="rSave">Salvează bonul</button></div></div>
@@ -371,6 +373,7 @@ function renderBons(){
   $("bons").innerHTML=`<h3>Bonurile tale</h3>${all.length?`<div class="bsum"><div><small>Cheltuit luna asta</small><strong>${money(spent)}</strong><small>din aproximativ ${money(mb)} pe lună</small></div><div><small>Puteai economisi</small><strong class="g">${money(could)}</strong><small>cu sfaturile de la produse</small></div></div>`+
    all.map(b=>`<details class="bon"><summary><b>${esc(b.store||"Magazin")} · ${esc(fmtD(b.date))}</b><b>${money(b.total)}</b><span>${b.items.length} produse</span><span class="g">${bonSave(b)>0?"puteai economisi "+money(bonSave(b)):""}</span></summary>
    ${b.items.map(i=>{const t=bonTip(i,b.store);return `<div class="bit"><span>${esc(i.name)}</span><span>${money(i.price)}</span>${t&&t.s>0.04?`<span class="tp">${esc(t.t)} <b>−${money(t.s)}</b></span>`:""}</div>`}).join("")}
+   <label style="margin-top:10px">Totalul bonului (CHF)<input type="number" step="0.05" min="0" inputmode="decimal" data-btot="${esc(b.id)}" value="${(+b.total).toFixed(2)}"></label>
    <p><button type="button" data-bdel="${esc(b.id)}">Șterge bonul</button></p></details>`).join("")
    :`<p class="empty" style="padding:8px 0">Scanează un bon după cumpărături: îți arăt cât ai cheltuit și unde puteai economisi.</p>`}`;
 }
@@ -436,15 +439,19 @@ function openRev(r,info){rev={store:r.store||st.store,date:r.date||today(),items
   $("rStore").innerHTML=STORES.concat(["Alt magazin"]).map(n=>`<option${n===rev.store?" selected":""}>${n}</option>`).join("");$("rDate").value=rev.date;
   $("rInfo").textContent=info;drawRev();$("rev").classList.add("on");$("rev").scrollTop=0}
 function drawRev(){$("rLines").innerHTML=rev.items.map((i,n)=>`<div class="rl" data-n="${n}"><input aria-label="Produs" data-k="name" value="${esc(i.name)}"><input aria-label="Preț" type="number" step="0.05" inputmode="decimal" data-k="price" value="${i.price}"><button type="button" aria-label="Șterge rândul" data-rx="${n}">×</button></div>`).join("");revSum()}
-function revSum(){const s=rev.items.reduce((a,i)=>a+(+i.price||0),0);$("rSum").textContent=money(s)+(rev.total!=null&&Math.abs(rev.total-s)>0.04?` (pe bon: ${money(rev.total)})`:"")}
+function revSum(){const s=rev.items.reduce((a,i)=>a+(+i.price||0),0);if(!rev.totalTouched){rev.totalVal=rev.total!=null?rev.total:s;$("rTotal").value=(Math.round(rev.totalVal*100)/100).toFixed(2)}
+  const t=rev.totalVal;$("rSum").textContent="Total: "+money(t);
+  $("rDiff").textContent=Math.abs(t-s)>0.04?`Produsele citite fac ${money(s)}. ${t>s?`Lipsesc produse de ${money(t-s)}: le poți adăuga mai jos, dar nu e obligatoriu. Din buget se scade totalul de pe bon.`:"Verifică totalul."}`:""}
+$("rTotal").addEventListener("input",()=>{rev.totalTouched=true;rev.totalVal=parseFloat($("rTotal").value)||0;revSum()});
 $("rLines").addEventListener("input",e=>{const k=e.target.dataset.k;if(!k)return;const n=+e.target.closest(".rl").dataset.n;rev.items[n][k]=k==="price"?(parseFloat(e.target.value)||0):e.target.value;revSum()});
 $("rLines").addEventListener("click",e=>{const b=e.target.closest("[data-rx]");if(!b)return;rev.items.splice(+b.dataset.rx,1);drawRev()});
 $("rAdd").onclick=()=>{rev.items.push({name:"",price:0});drawRev();const ins=$("rLines").querySelectorAll("input[data-k=name]");ins[ins.length-1].focus()};
 $("rCancel").onclick=()=>{rev=null;$("rev").classList.remove("on")};
-$("rSave").onclick=()=>{const its=rev.items.filter(i=>i.name.trim()&&(+i.price||0)!==0).map(i=>({name:i.name.trim(),price:+i.price}));if(!its.length){$("rInfo").textContent="Adaugă cel puțin un produs cu preț.";return}
-  const b={id:"r"+Date.now()+Math.random().toString(36).slice(2,6),type:"bon",store:$("rStore").value,date:$("rDate").value||today(),items:its,total:its.reduce((a,i)=>a+i.price,0),at:Date.now()};
+$("rSave").onclick=()=>{const its=rev.items.filter(i=>i.name.trim()&&(+i.price||0)!==0).map(i=>({name:i.name.trim(),price:+i.price}));if(!its.length&&!(rev.totalVal>0)){$("rInfo").textContent="Adaugă cel puțin un produs cu preț.";return}
+  const b={id:"r"+Date.now()+Math.random().toString(36).slice(2,6),type:"bon",store:$("rStore").value,date:$("rDate").value||today(),items:its,total:rev.totalVal>0?rev.totalVal:its.reduce((a,i)=>a+i.price,0),at:Date.now()};
   its.forEach(i=>rememberPrice(i.name,i.price));bons[b.id]=b;lsSave();cloud(b.id,b);rev=null;$("rev").classList.remove("on");render();
   const sv=bonSave(b);toast(sv>0?`Bon salvat. Puteai economisi ${money(sv)}.`:"Bon salvat.",()=>{delete bons[b.id];lsSave();cloud(b.id,null);render()});$("bons").scrollIntoView({behavior:"smooth"})};
+$("bons").addEventListener("change",e=>{const id=e.target.dataset.btot;if(!id||!bons[id])return;const v=parseFloat(e.target.value);if(!(v>=0))return;bons[id]={...bons[id],total:v};lsSave();cloud(id,bons[id]);render();toast("Totalul bonului: "+money(v)+".")});
 $("bons").addEventListener("click",e=>{const b=e.target.closest("[data-bdel]");if(!b)return;const old=bons[b.dataset.bdel];delete bons[old.id];lsSave();cloud(old.id,null);render();toast("Bon șters.",()=>{bons[old.id]=old;lsSave();cloud(old.id,old);render()})});
 const Cap=window.Capacitor,native=!!(Cap&&Cap.isNativePlatform&&Cap.isNativePlatform());
 $("scanBtn").onclick=async()=>{
