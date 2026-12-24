@@ -163,6 +163,13 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline-color:ligh
 .pl i{width:12px;height:12px;border-radius:50%;grid-row:span 2}
 .pl span:last-child{color:var(--mut);font-size:13px}
 @media(max-width:380px){.pie{grid-template-columns:1fr;justify-items:center}}
+#catBox{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:6;display:none;padding:16px max(4vw,16px) 110px}
+#catBox.on{display:block}
+#catBox h2{border:0;font-size:26px;color:var(--ink);font-weight:800}
+#catBox h4{margin:16px 0 4px;font-size:15px;color:var(--mut)}
+.pie svg{cursor:pointer}
+.pl button{display:grid;grid-template-columns:12px minmax(0,1fr);gap:0 8px;align-items:center;font-size:14px;padding:4px 0;border:0;min-height:0;width:100%;text-align:left;font-weight:400;border-radius:0}
+.pl button.all{display:block;margin-top:6px;font-weight:700;color:var(--grn);text-decoration:underline;min-height:36px}
 </style>
 </head>
 <body>
@@ -214,6 +221,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline-color:ligh
   <div class="rbar"><b id="rSum">0.00 CHF</b><div><button type="button" id="rCancel">Renunță</button><button type="button" class="pri" id="rSave">Salvează bonul</button></div></div>
 </div>
 <div id="listen" role="dialog" aria-live="polite"><div><div class="dot"></div><b>Te ascult…</b><p>Spune produsele, de exemplu: ouă, lapte și pâine</p><button type="button" id="listenStop">Gata</button></div></div>
+<div id="catBox" role="dialog" aria-modal="true" aria-labelledby="catT"><h2 id="catT"></h2><div id="catL"></div><div class="rbar"><b id="catS"></b><div><button type="button" class="pri" id="catClose">Închide</button></div></div></div>
 <div id="toast" role="status"><span id="tMsg"></span><button id="tUndo" type="button">Anulează</button></div>
 
 <script>
@@ -382,8 +390,17 @@ function donut(list){const m={};let tot=0;
   const rows=Object.entries(m).sort((a,z)=>z[1]-a[1]);if(!rows.length||tot<=0)return"";let k=0;const cols=rows.map(([c])=>c.startsWith("Necitite")?"#9fb3c6":PAL[k++%PAL.length]);
   const R=54,C=2*Math.PI*R;let off=0;
   const arcs=rows.map(([c,v],n)=>{const len=v/tot*C,a=`<circle r="${R}" cx="70" cy="70" fill="none" stroke="${cols[n]}" stroke-width="22" stroke-dasharray="${len.toFixed(2)} ${(C-len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 70 70)"/>`;off+=len;return a}).join("");
-  return `<div class="pie"><svg viewBox="0 0 140 140" role="img" aria-label="Cheltuieli pe categorii"><circle r="${R}" cx="70" cy="70" fill="none" stroke="var(--soft)" stroke-width="22"/>${arcs}<text x="70" y="66" text-anchor="middle" class="pt">${Math.round(tot)}</text><text x="70" y="86" text-anchor="middle" class="ps">CHF</text></svg>
-   <div class="pl"><b>Pe ce se duc banii</b>${rows.map(([c,v],n)=>`<div><i style="background:${cols[n]}"></i><span>${c}</span><span>${money(v)} · ${Math.round(v/tot*100)}%</span></div>`).join("")}</div></div>`}
+  return `<div class="pie"><svg viewBox="0 0 140 140" role="button" tabindex="0" data-cat="*" aria-label="Cheltuieli pe categorii"><circle r="${R}" cx="70" cy="70" fill="none" stroke="var(--soft)" stroke-width="22"/>${arcs}<text x="70" y="66" text-anchor="middle" class="pt">${Math.round(tot)}</text><text x="70" y="86" text-anchor="middle" class="ps">CHF</text></svg>
+   <div class="pl"><b>Pe ce se duc banii</b>${rows.map(([c,v],n)=>`<button type="button" data-cat="${esc(c)}"><i style="background:${cols[n]}"></i><span>${c}</span><span>${money(v)} · ${Math.round(v/tot*100)}%</span></button>`).join("")}<button type="button" class="all" data-cat="*">Vezi toate produsele ›</button></div></div>`}
+function showCat(cat){const d=new Date(),mk=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+  const rows=[];for(const b of Object.values(bons).filter(b=>(b.date||"").startsWith(mk)||(b.at||0)>=new Date(mk+"-01T00:00:00").getTime()))for(const i of b.items){const c=KCAT[kindOf(i.name)]||"Altele";if(cat==="*"||c===cat)rows.push({...i,c,store:b.store,date:b.date})}
+  rows.sort((a,z)=>a.c.localeCompare(z.c)||z.price-a.price);
+  const sum=rows.reduce((a,i)=>a+i.price,0);
+  $("catT").textContent=cat==="*"?"Toate produsele luna asta":cat;
+  let last="";$("catL").innerHTML=rows.length?rows.map(i=>{const h=cat==="*"&&i.c!==last?`<h4>${esc(i.c)}</h4>`:"";last=i.c;const t=bonTip(i,i.store);
+    return h+`<div class="bit"><span>${esc(i.name)}</span><span>${money(i.price)}</span><span class="tp">${esc(i.store||"")} · ${esc(fmtD(i.date))}${t&&t.s>0.04?` · ${esc(t.t)} <b>−${money(t.s)}</b>`:""}</span></div>`}).join("")
+    :`<p class="rinfo">Niciun produs în categoria asta luna aceasta.</p>`;
+  $("catS").textContent="Total: "+money(sum);$("catBox").classList.add("on");$("catBox").scrollTop=0}
 function renderBons(){
   const all=Object.values(bons).sort((a,z)=>(z.date||"").localeCompare(a.date||"")||z.at-a.at);
   const d=new Date(),mk=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
@@ -397,10 +414,10 @@ function renderBons(){
    :`<p class="empty" style="padding:8px 0">Scanează un bon după cumpărături: îți arăt cât ai cheltuit și unde puteai economisi.</p>`}`;
 }
 const fmtD=ds=>{if(!ds)return"";const[y,m,d]=ds.split("-");return d+"."+m+"."+y};
-const DE=[["froz",/spinat|broccoli|beeren|erbsen|fisch|lachs|crevett/],["meat",/poulet|huhn|hack|fleisch|rind|schwein|kalb|wurst|cervelat|schinken|salami/],["bread",/brot|zopf|gipfel|baguette|semmel|brotchen|weggli/],
+const DE=[["froz",/spinat|broccoli|beeren|erbsen|fisch|lachs|crevett/],["meat",/poulet|huhn|hack|fleisch|rind|schwein|kalb|wurst|cervelat|schinken|salami|kotelett|truten|steak|platzli|geschnetzelt|speck|lamm/],["bread",/brot|zopf|gipfel|baguette|semmel|brotchen|weggli/],
  ["water",/mineral|wasser|henniez|aproz|valser|evian|vittel/],["drink",/bier|saft|cola|rivella|eistee|ice tea|wein|limonade|sirup/],["treat",/schoko|schoggi|chips|gummi|biscuit|guetzli|praline|glace|snack/],
- ["bulk",/wc|toilett|papier|waschmittel|spulmittel|tabs|haushalt|kuchenrolle/],["veg",/tomat|gurke|kartoffel|zwiebel|apfel|apfel|banane|salat|ruebli|karotte|peperoni|zucchetti|birne|orange|zitrone|trauben|kiwi|lauch|kohl/],
- ["brand",/milch|joghurt|jogurt|butter|kase|eier|teigwaren|spaghetti|penne|pasta|reis|mehl|zucker|ol\b|kaffee|muesli|musli|cornflakes|rahm|quark|mozzarella|tee\b|konfi|honig|sauce|ketchup|senf|konserve|thon/]];
+ ["bulk",/wc|toilett|papier|waschmittel|spulmittel|tabs|haushalt|kuchenrolle/],["veg",/tomat|gurke|kartoffel|zwiebel|apfel|apfel|banane|salat|ruebli|karotte|peperoni|zucchetti|birne|orange|zitrone|trauben|kiwi|lauch|kohl|kabis|thymian|dill|bohnenkraut|basilikum|petersil|krauter|schnittlauch|pilz|champignon|avocado|spinat/],
+ ["brand",/milch|joghurt|jogurt|butter|kase|eier|teigwaren|spaghetti|penne|pasta|reis|mehl|zucker|ol\b|kaffee|muesli|musli|cornflakes|rahm|quark|mozzarella|tee\b|konfi|honig|sauce|ketchup|senf|konserve|thon|noodles|nudeln|tortelloni|ravioli|gnocchi|cafissimo|kapsel|ruchbrot/]];
 function kindOf(n){const k=norm(n).replace(/[^a-z0-9 ]/g," ");for(const[kd,re]of DE)if(re.test(k))return kd;const c=find(n);return c?c[3]:""}
 function bonTip(i,store){const kd=kindOf(i.name);if(!kd||i.price<=0)return null;if(kd==="brand"&&/m-budget|prix ?garantie|\bbudget\b|\bprix\b/i.test(i.name))return null;return tip({kind:kd,price:i.price,qty:1},store)}
 function bonSave(b){return b.items.reduce((s,i)=>{const t=bonTip(i,b.store);return s+(t?t.s:0)},0)}
@@ -477,6 +494,9 @@ $("rSave").onclick=()=>{const its=rev.items.filter(i=>i.name.trim()&&(+i.price||
   const b={id:"r"+Date.now()+Math.random().toString(36).slice(2,6),type:"bon",store:$("rStore").value,date:$("rDate").value||today(),items:its,total:rev.totalVal>0?rev.totalVal:its.reduce((a,i)=>a+i.price,0),at:Date.now()};
   its.forEach(i=>rememberPrice(i.name,i.price));bons[b.id]=b;lsSave();cloud(b.id,b);rev=null;$("rev").classList.remove("on");render();
   const sv=bonSave(b);toast(sv>0?`Bon salvat. Puteai economisi ${money(sv)}.`:"Bon salvat.",()=>{delete bons[b.id];lsSave();cloud(b.id,null);render()});$("bons").scrollIntoView({behavior:"smooth"})};
+$("bons").addEventListener("click",e=>{const c=e.target.closest("[data-cat]");if(c)showCat(c.dataset.cat)});
+$("bons").addEventListener("keydown",e=>{const c=e.target.closest("svg[data-cat]");if(c&&(e.key==="Enter"||e.key===" ")){e.preventDefault();showCat("*")}});
+$("catClose").onclick=()=>$("catBox").classList.remove("on");
 $("bons").addEventListener("change",e=>{const id=e.target.dataset.btot;if(!id||!bons[id])return;const v=parseFloat(e.target.value);if(!(v>=0))return;bons[id]={...bons[id],total:v};lsSave();cloud(id,bons[id]);render();toast("Totalul bonului: "+money(v)+".")});
 $("bons").addEventListener("click",e=>{const b=e.target.closest("[data-bdel]");if(!b)return;const old=bons[b.dataset.bdel];delete bons[old.id];lsSave();cloud(old.id,null);render();toast("Bon șters.",()=>{bons[old.id]=old;lsSave();cloud(old.id,old);render()})});
 const Cap=window.Capacitor,native=!!(Cap&&Cap.isNativePlatform&&Cap.isNativePlatform());
