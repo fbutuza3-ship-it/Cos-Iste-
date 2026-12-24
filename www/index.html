@@ -407,27 +407,34 @@ function bonSave(b){return b.items.reduce((s,i)=>{const t=bonTip(i,b.store);retu
 
 /* receipt reading */
 function parseBon(res){
-  const PR=/(-?\d{1,4}[.,]\d{2})\s*-?\s*[A-Z*]{0,2}\s*$/,ONLY=/^\s*-?\d{1,4}[.,]\d{2}\s*-?\s*[A-Z*]{0,2}\s*$/;
-  const L=[];for(const bl of res.blocks||[])for(const ln of bl.lines||[]){const r=ln.boundingBox;if(r&&ln.text)L.push({t:ln.text.trim(),y:(r.top+r.bottom)/2,h:Math.max(1,r.bottom-r.top),x:r.left,x2:r.right})}
+  const MONEY=/^-?\d{1,4}[.,]\d{2}-?$/,NUMTOK=/^(-?\d+([.,]\d+)?-?|[A-Z0-9*]|x|×)$/i;
+  const toks=t=>t.replace(/\s+/g," ").trim().split(" ");
+  const isNum=t=>toks(t).every(x=>NUMTOK.test(x));
+  const L=[];for(const bl of res.blocks||[])for(const ln of bl.lines||[]){const r=ln.boundingBox;if(r&&ln.text&&ln.text.trim())L.push({t:ln.text.trim(),y:(r.top+r.bottom)/2,h:Math.max(1,r.bottom-r.top),x:r.left})}
   let rows=[];
-  if(L.length){const hs=L.map(l=>l.h).sort((a,z)=>a-z),mh=hs[hs.length>>1]||20;L.sort((a,z)=>a.y-z.y);
-    const prices=L.filter(l=>ONLY.test(l.t)),names=L.filter(l=>!ONLY.test(l.t));
-    const pairs=new Map();
-    for(const p of prices){let best=null,bd=1e9;for(const n of names){if(n.x>=p.x)continue;const dy=Math.abs(n.y-p.y);if(dy<mh*1.1&&dy<bd){bd=dy;best=n}}
-      if(best){const o=pairs.get(best);if(!o||o.d>bd)pairs.set(best,{p,d:bd})}}
-    rows=names.map(n=>({y:n.y,t:pairs.has(n)&&!PR.test(n.t)?n.t+" "+pairs.get(n).p.t:n.t})).sort((a,z)=>a.y-z.y).map(r=>r.t)}
+  if(L.length){const hs=L.map(l=>l.h).sort((a,z)=>a-z),mh=hs[hs.length>>1]||20;
+    const nums=L.filter(l=>isNum(l.t)),names=L.filter(l=>!isNum(l.t));
+    const near=(p,off)=>{let best=null,bd=1e9;for(const n of names){if(n.x>=p.x)continue;const d=Math.abs(n.y-(p.y-off));if(d<bd){bd=d;best=n}}return[best,bd]};
+    const ds=nums.map(p=>{const[n]=near(p,0);return n?p.y-n.y:null}).filter(d=>d!=null&&Math.abs(d)<mh*1.5).sort((a,z)=>a-z);
+    const off=ds.length?ds[ds.length>>1]:0;
+    const att=new Map(names.map(n=>[n,[]]));
+    const co={};for(const p of nums.slice().sort((a,z)=>a.y-z.y)){const key=Math.round(p.x/(mh*3));const o=key in co?co[key]:off;const[n,d]=near(p,o);if(n&&d<mh*.75){att.get(n).push(p);co[key]=p.y-n.y}}
+    rows=names.sort((a,z)=>a.y-z.y).map(n=>[n.t,...att.get(n).sort((a,z)=>a.x-z.x).map(p=>p.t)].join(" "))}
   else rows=(res.text||"").split("\n");
   const full=(res.text||rows.join("\n"));
   const store=STORES.find(n=>new RegExp(n,"i").test(full))||"";
   const dm=full.match(/(\d{1,2})[.\/](\d{1,2})[.\/](20\d{2}|\d{2})\b/);
   let date="";if(dm){const y=dm[3].length===2?"20"+dm[3]:dm[3];date=y+"-"+dm[2].padStart(2,"0")+"-"+dm[1].padStart(2,"0")}
   const out=[];let total=null;
-  for(const raw of rows){const t=raw.replace(/\s+/g," ").trim(),k=norm(t);
-    const m=t.match(PR);if(!m)continue;
-    const price=parseFloat(m[1].replace(",","."));
-    if(/\btotal|summe|zu bezahlen|totale|betrag/.test(k)){total=price;break}
-    if(/mwst|tva|\biva\b|\bbar\b|ruckgeld|retour|karte|visa|master|maestro|twint|postfinance|cumulus|supercard|zwischen|subtotal|kasse|beleg|\buid\b|\btel\b|bon\b|rundung|chf \d/.test(k))continue;
-    let name=t.slice(0,m.index).replace(/\d+([.,]\d+)?\s*[x×*]\s*\d+[.,]\d{2}/gi,"").replace(/[\d.,\s%-]+$/,"").trim();
+  for(const raw of rows){const tk=toks(raw),k=norm(raw);
+    let pi=-1;for(let i=tk.length-1;i>=0;i--){if(MONEY.test(tk[i])){pi=i;break}if(!NUMTOK.test(tk[i]))break}
+    if(pi<0)continue;
+    const pt=tk[pi],neg=pt.startsWith("-")||pt.endsWith("-")||tk[pi+1]==="-";
+    const price=(neg?-1:1)*parseFloat(pt.replace(/-/g,"").replace(",","."));
+    if(/\btotal|summe|zu bezahlen|totale|betrag/.test(k)){total=Math.abs(price);break}
+    if(/mwst|tva|\biva\b|\bbar\b|ruckgeld|retour|karte|visa|master|maestro|twint|postfinance|cumulus|supercard|zwischen|subtotal|kasse|beleg|\buid\b|\btel\b|rundung|artikel|menge/.test(k))continue;
+    let nt=tk.slice(0,pi);while(nt.length&&NUMTOK.test(nt[nt.length-1]))nt.pop();
+    const name=nt.join(" ").trim();
     if(!/[a-zäöüéèà]{2}/i.test(name))continue;
     out.push({name,price})}
   return{store,date,items:out,total,raw:full}}
