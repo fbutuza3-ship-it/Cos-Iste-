@@ -139,10 +139,25 @@ li{border-bottom-color:var(--line)}
 #listen .dot{width:72px;height:72px;border-radius:50%;background:var(--red);margin:0 auto;animation:pl 1.2s ease-in-out infinite}
 @keyframes pl{0%,100%{transform:scale(.85);opacity:.8}50%{transform:scale(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){#listen .dot{animation:none}}
+
+/* palette: Cyan Navy #092742, Ghost White #FEFFFA, Neon Pear #D4F800 */
+:root{--navy:#092742;--neon:#D4F800;--red:#e0213f;--bg:light-dark(#FEFFFA,#061b2e);--ink:light-dark(#092742,#FEFFFA);--mut:light-dark(#4f6478,#9fb3c6);--line:light-dark(#dde4ea,#1d3d5c);--soft:light-dark(#f0f4ee,#0c2a45);--card:light-dark(rgba(255,255,255,.94),rgba(14,47,77,.88));--grn:light-dark(#4d6b00,#D4F800);--gbg:light-dark(#f3fad2,#0f3350);--sh:light-dark(0 10px 30px rgba(9,39,66,.10),0 10px 30px rgba(0,0,0,.5))}
+header{background:linear-gradient(150deg,#12446d 0%,#092742 60%,#061b2e 100%)}
+#status{background:rgba(212,248,0,.16);color:#D4F800}
+button:focus-visible,input:focus-visible,select:focus-visible{outline-color:light-dark(#092742,#D4F800)}
+.scan button{background:var(--neon)!important;border-color:var(--neon)!important;color:var(--navy)!important;box-shadow:0 8px 22px rgba(160,190,0,.35)!important}
+#micBtn{background:var(--navy)!important;border-color:var(--navy)!important;color:#FEFFFA!important}
+:root[data-theme=dark] #micBtn{border-color:#D4F800!important}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #micBtn{border-color:#D4F800!important}}
+#listen .dot{background:var(--neon)}
+.stores button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#FEFFFA}
+.big b,.bit .tp b,.tip b{color:var(--grn)}
+#toast{background:var(--navy);border:1px solid rgba(212,248,0,.4)}
+#toast button{border-color:#D4F800;color:#D4F800}
 </style>
 </head>
 <body>
-<header class="band"><div class="wrap"><div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#fff" fill-opacity=".2"/><path d="M14 27h36l-3 18a4 4 0 0 1-4 3H21a4 4 0 0 1-4-3z" fill="#fff"/><path d="M23 27l6-10M41 27l-6-10" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><rect x="11" y="24" width="42" height="5" rx="2.5" fill="#fff"/><path d="M25 37l5 5 9-9" stroke="#e4002b" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h1>Coș isteț</h1><div id="status">Salvat pe acest telefon</div></div></div></div></header>
+<header class="band"><div class="wrap"><div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#fff" fill-opacity=".1"/><path d="M14 27h36l-3 18a4 4 0 0 1-4 3H21a4 4 0 0 1-4-3z" fill="#D4F800"/><path d="M23 27l6-10M41 27l-6-10" stroke="#D4F800" stroke-width="3.5" stroke-linecap="round"/><rect x="11" y="24" width="42" height="5" rx="2.5" fill="#D4F800"/><path d="M25 37l5 5 9-9" stroke="#092742" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h1>Coș isteț</h1><div id="status">Salvat pe acest telefon</div></div></div></div></header>
 
 <main class="band"><div class="wrap">
   <div class="card hero">
