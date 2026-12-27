@@ -271,6 +271,7 @@ const CAT=[["Lapte 1 l",1,1.6,"brand"],["Iaurt",1,0.9,"brand"],["Unt 250 g",1,3.
 ["Salam",2,3,"meat",["salami"]],
 ["Șuncă",2,3,"meat",["sunca","schinken"]],
 ["Pulpe de pui",2,7,"meat",["pulpe","poulet schenkel"]],
+["Carne de pui",2,11,"meat",["pui","carne pui","poulet","huhn","hahnchen","pouletfleisch"]],
 ["Carne de porc",2,9,"meat",["porc","schwein"]],
 ["Carne de vită",2,14,"meat",["vita","rind"]],
 ["Mici",2,7,"meat",[]],
@@ -329,9 +330,16 @@ const CAT=[["Lapte 1 l",1,1.6,"brand"],["Iaurt",1,0.9,"brand"],["Unt 250 g",1,3.
 ["Pungi congelator",7,2,"bulk",["pungi"]]];
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
 const stem=w=>w.slice(0,Math.max(4,w.length-2));
-const find=n=>{const k=norm(n);if(!k)return null;const w=k.split(" ")[0];
-  return CAT.find(c=>norm(c[0])===k||(c[4]||[]).some(a=>norm(a)===k))
-   ||CAT.find(c=>[c[0],...(c[4]||[])].some(x=>{const a=norm(x).split(" ")[0];return k.startsWith(a)||(w.length>3&&a.length>3&&stem(a)===stem(w))}))};
+const SW=new Set(["de","cu","la","si","din","pentru","fara","un","o","doua","g","kg","ml","l","buc","bucati"]);
+const words=s=>norm(s).replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(x=>x&&!SW.has(x)&&!/^\d+$/.test(x));
+const wm=(a,b)=>a===b||(a.length>3&&b.length>3&&stem(a)===stem(b));
+const find=n=>{const k=norm(n);if(!k)return null;
+  const ex=CAT.find(c=>norm(c[0])===k||(c[4]||[]).some(a=>norm(a)===k));if(ex)return ex;
+  const qs=words(k);if(!qs.length)return null;let best=null,bs=0,full=false;
+  for(const c of CAT)for(const x of[c[0],...(c[4]||[])]){const cs=words(x);if(!cs.length)continue;const hit=qs.filter(q=>cs.some(w=>wm(q,w))).length;if(!hit)continue;
+    const sc=hit*100-(cs.length-hit)*10-(qs[0]&&wm(qs[0],cs[0])?0:5);if(sc>bs){bs=sc;best=c;full=hit===qs.length}}
+  if(!best)return null;if(full)return best;
+  return[n.trim().charAt(0).toUpperCase()+n.trim().slice(1),best[1],best[2],best[3],[]]};
 let myPrices={};try{myPrices=JSON.parse(localStorage.getItem("cos-preturi")||"{}")}catch(e){}
 const rememberPrice=(n,p)=>{if(!(p>0))return;myPrices[norm(n)]=p;try{localStorage.setItem("cos-preturi",JSON.stringify(myPrices))}catch(e){}};
 const priceFor=(n,c)=>{const k=norm(n);if(myPrices[k])return myPrices[k];return c?c[2]:0};
